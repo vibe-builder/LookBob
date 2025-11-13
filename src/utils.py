@@ -1,8 +1,8 @@
 """
-Utility functions for LookBob - Windows Object Detection MVP
+Utility Functions for Computer Vision and System Integration Operations
 
-This module provides helper functions for image processing, system monitoring,
-and UI utilities that support the main application components.
+This module provides specialized utility functions supporting image processing operations, system performance monitoring,
+and graphical user interface utilities essential to the primary application components within the LookBob ecosystem.
 """
 
 import psutil
@@ -14,28 +14,29 @@ from typing import Tuple, Optional
 
 def numpy_to_pixmap(image: np.ndarray) -> QPixmap:
     """
-    Converts a NumPy RGB image array to a QPixmap for display in PyQt6 widgets.
+    Transform NumPy Matrix Representation to Qt Pixmap Format for Graphical Display
 
-    This function efficiently converts computer vision image data (NumPy arrays) into
-    Qt's native image format (QPixmap) that can be displayed in GUI components like
-    QLabel. The conversion handles different image formats and ensures proper color
-    representation.
+    This function efficiently converts computer vision image matrices (NumPy arrays) into Qt's native
+    graphical format (QPixmap) suitable for rendering within PyQt6 interface components such as QLabel widgets.
+    The transformation manages diverse image specifications while ensuring accurate color representation.
 
-    For non-technical users: This is like translating from one image language (NumPy arrays
-    used by computer vision libraries) to another (Qt's QPixmap used by the user interface).
+    For the general user: This operation serves as a translational mechanism between distinct image representation
+    paradigms - the numerical matrices employed by computer vision frameworks and the graphical objects utilized
+    by user interface systems.
 
     Args:
-        image (np.ndarray): A three-dimensional NumPy array representing an RGB image with
-                           shape (height, width, 3). Values should be in the range [0, 255].
+        image (np.ndarray): Three-dimensional NumPy matrix representing visual content in RGB color space.
+                           Matrix configuration must conform to (height, width, 3) dimensionality where height
+                           and width denote pixel dimensions and 3 represents RGB color channel composition.
 
     Returns:
-        QPixmap: A Qt pixmap object ready for display in PyQt6 widgets. Returns an empty
-                QPixmap if the input is invalid or conversion fails.
+        QPixmap: Qt pixmap object prepared for rendering within PyQt6 interface components. Returns empty
+                pixmap when input validation fails or transformation encounters anomalies.
 
-    Technical details:
-    - Handles RGB to RGBA conversion for QImage compatibility
-    - Uses efficient memory copying without unnecessary allocations
-    - Supports standard image dimensions used in computer vision applications
+    Technical specifications:
+    - Manages RGB to RGBA conversion protocol for QImage framework compatibility
+    - Implements memory-efficient data transfer without redundant allocation operations
+    - Accommodates standard dimensional parameters prevalent in computer vision applications
     """
     if image is None or image.size == 0:
         return QPixmap()
@@ -65,27 +66,28 @@ def numpy_to_pixmap(image: np.ndarray) -> QPixmap:
 
 def get_cpu_usage() -> float:
     """
-    Retrieves the current CPU usage percentage across all cores.
+    Extract Current Central Processing Unit Utilization Metrics
 
-    This function monitors system CPU utilization, which is useful for performance
-    monitoring during intensive computer vision operations like YOLO inference.
-    The measurement provides an interval-based average to avoid instantaneous spikes.
+    This function monitors system-wide CPU resource consumption, providing essential performance quantification
+    during computationally intensive computer vision operations such as YOLO neural network inference. The
+    measurement methodology employs interval-based averaging to mitigate instantaneous measurement volatility.
 
-    For non-technical users: This is like checking how hard your computer's brain
-    (the CPU) is working, expressed as a percentage from 0% (idle) to 100% (fully busy).
+    For the general user: This analytical operation is analogous to assessing the operational intensity of your
+    computing system's primary processor, quantified as a percentage ranging from 0% (dormant state) to 100%
+    (maximum utilization capacity).
 
     Returns:
-        float: CPU usage percentage as a value between 0.0 and 100.0. Returns 0.0
-              if CPU monitoring is unavailable or fails.
+        float: CPU resource consumption expressed as percentage within 0.0 to 100.0 range. Returns 0.0
+              when CPU monitoring capabilities unavailable or measurement operations encounter failures.
 
-    Technical details:
-    - Uses psutil library for cross-platform CPU monitoring
-    - Measures usage across all CPU cores combined
-    - Returns an interval average (typically 0.1-1.0 seconds) rather than instantaneous usage
-    - Handles permission and system compatibility issues gracefully
+    Technical implementation:
+    - Leverages psutil framework for cross-platform CPU performance monitoring
+    - Quantifies aggregate utilization across all processing cores
+    - Provides temporal averaging (typically 0.1-1.0 second intervals) rather than instantaneous measurements
+    - Implements graceful error management for permission and compatibility considerations
 
-    Sources:
-    - psutil documentation: https://psutil.readthedocs.io/
+    Reference materials:
+    - psutil technical documentation: https://psutil.readthedocs.io/
     """
     try:
         # Get CPU usage percentage over a short interval for accuracy

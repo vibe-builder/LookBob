@@ -1,14 +1,22 @@
-/* Apple/IINA-inspired minimalism with clean aesthetics
-   Inspired by macOS Sonoma and IINA design principles
-   Focus on content, generous spacing, and subtle elegance */
+/*
+Qt Stylesheet Implementation for Enhanced User Interface Aesthetics
 
-/* Main Window: Clean dark background */
+This stylesheet establishes a refined visual design system emphasizing content clarity, spatial harmony, and understated sophistication.
+The implementation prioritizes user experience through thoughtful visual hierarchy and consistent interaction patterns.
+
+For the general user: Consider this as the visual wardrobe for the application interface, carefully curated to present information
+in an elegant and intuitive manner. The design philosophy emphasizes readability and user comfort over ornamental excess.
+
+Technical approach: Leverages Qt's cascading stylesheet framework to provide consistent theming across all interface elements.
+*/
+
+/* Primary Application Window: Neutral dark color scheme for optimal contrast and visual comfort */
 QMainWindow {
     background-color: #0f0f0f;
     color: #ffffff;
 }
 
-/* Beautiful Apple-inspired sidebar with enhanced depth */
+/* Control Panel: Gradient background with subtle depth effects for visual hierarchy */
 QWidget#sidebar {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 1, y2: 1,
@@ -20,7 +28,7 @@ QWidget#sidebar {
     backdrop-filter: blur(20px);
 }
 
-/* Apple-inspired buttons - clean and subtle */
+/* Interactive Controls: Clean button design with subtle visual feedback for enhanced usability */
 PrimaryPushButton, PushButton {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
@@ -54,7 +62,7 @@ PrimaryPushButton:pressed, PushButton:pressed {
     border-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Primary button gets the accent color */
+/* Primary Action Controls: Accent color treatment for high-priority user actions */
 PrimaryPushButton {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
@@ -89,7 +97,7 @@ PrimaryPushButton:disabled, PushButton:disabled {
     color: rgba(255, 255, 255, 0.3);
 }
 
-/* CheckBox: macOS-style toggle */
+/* Binary Selection Controls: Clean toggle design for boolean option configuration */
 CheckBox {
     spacing: 8px;
     color: #ffffff;
@@ -113,7 +121,7 @@ CheckBox::indicator:checked:hover {
     background-color: #0056cc;
 }
 
-/* Subtle Apple-style sliders */
+/* Continuous Value Controls: Refined slider design for parameter adjustment with visual feedback */
 QSlider::groove:horizontal {
     background: rgba(142, 142, 147, 0.15);
     height: 2px;
@@ -136,7 +144,7 @@ QSlider::handle:horizontal:hover {
     box-shadow: 0px 2px 4px rgba(0, 122, 255, 0.2);
 }
 
-/* Clean image views - minimal borders */
+/* Visual Content Display Areas: Minimalist container design for image and video presentation */
 QLabel#original_view, QLabel#annotated_view {
     background: rgba(18, 18, 20, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.06);
@@ -144,7 +152,7 @@ QLabel#original_view, QLabel#annotated_view {
     color: #ffffff;
 }
 
-/* Clean status bar - minimal and elegant */
+/* Information Display Bar: Minimalist status area for system feedback and progress indication */
 QStatusBar {
     background-color: rgba(15, 15, 17, 0.9);
     color: #cccccc;
@@ -153,14 +161,14 @@ QStatusBar {
     font-weight: 400;
 }
 
-/* Clean typography - Apple-like */
+/* Text Presentation: Consistent typographic standards for optimal readability and visual hierarchy */
 QLabel {
     color: #ffffff;
     font-size: 13px;
     font-weight: 400;
 }
 
-/* Clean progress bars */
+/* Operation Progress Indicators: Clean visual feedback for long-running processes */
 QProgressBar {
     border: none;
     border-radius: 3px;
@@ -176,7 +184,7 @@ QProgressBar::chunk {
     border-radius: 3px;
 }
 
-/* Minimal scrollbars */
+/* Navigation Controls: Subtle scrollbar design for content area navigation */
 QScrollArea QWidget {
     background: transparent;
 }
@@ -206,12 +214,12 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
     background: none;
 }
 
-/* Fluent Widgets compatibility overrides */
+/* Third-party Component Integration: Compatibility styling for PyQt-Fluent-Widgets components */
 qfluentwidgets-FluentIconBase {
     color: #ffffff;
 }
 
-/* Tooltips: macOS-style subtle tooltips */
+/* Contextual Help Displays: Subtle tooltip design for additional user guidance */
 QToolTip {
     background-color: rgba(28, 28, 30, 240);
     color: #ffffff;
@@ -221,7 +229,7 @@ QToolTip {
     font-size: 12px;
 }
 
-/* Menu styling for context menus */
+/* Selection Interface Components: Clean menu design for user choice interactions */
 QMenu {
     background-color: rgba(28, 28, 30, 240);
     border: 1px solid rgba(58, 58, 60, 255);
@@ -246,7 +254,7 @@ QMenu::separator {
     margin: 4px 0;
 }
 
-/* FramelessWindow specific styling */
+/* Advanced Window Management: Specialized styling for frameless window implementations */
 FramelessWindow {
     border-radius: 12px;
 }

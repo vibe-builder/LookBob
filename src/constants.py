@@ -1,81 +1,92 @@
 """
-Constants for LookBob - Windows Object Detection MVP
+Configuration Constants for Object Detection Application Architecture
 
-This module contains all configuration constants used throughout the application.
-Centralizing constants here improves maintainability and makes configuration changes easier.
+This module encompasses the comprehensive collection of configuration constants essential to the LookBob
+object detection system's operational framework. Centralization of these parameters within a dedicated
+module facilitates enhanced maintainability and streamlines configuration modifications throughout
+the application ecosystem.
 """
 
 # =============================================================================
-# MODEL CONFIGURATION
+# NEURAL NETWORK MODEL CONFIGURATION PARAMETERS
 # =============================================================================
-DEFAULT_CONFIDENCE = 0.25      # Default detection confidence threshold (0.0-1.0)
-DEFAULT_VID_STRIDE = 3         # Default frame stride for video processing
-DEFAULT_IMGSZ = 640           # Default image size for model inference
+DEFAULT_CONFIDENCE = 0.25      # Default probabilistic confidence threshold for detection acceptance (0.0-1.0 range)
+DEFAULT_VID_STRIDE = 3         # Default temporal frame interval for video sequence processing optimization
+DEFAULT_IMGSZ = 640           # Default spatial resolution for neural network inference operations
 
 # =============================================================================
-# UI CONFIGURATION
+# GRAPHICAL USER INTERFACE CONFIGURATION SPECIFICATIONS
 # =============================================================================
-WINDOW_WIDTH = 1020           # Main window width (15% smaller than 1200)
-WINDOW_HEIGHT = 663           # Main window height (15% smaller than 780)
-SIDEBAR_WIDTH = 240           # Sidebar width in pixels
-MIN_WINDOW_WIDTH = 850        # Minimum window width (15% smaller than 1000)
-MIN_WINDOW_HEIGHT = 595       # Minimum window height (15% smaller than 700)
+WINDOW_WIDTH = 1020           # Primary application window horizontal dimension (optimized proportion relative to 1200px reference)
+WINDOW_HEIGHT = 663           # Primary application window vertical dimension (optimized proportion relative to 780px reference)
+SIDEBAR_WIDTH = 240           # Control panel lateral dimension specification in pixel units
+MIN_WINDOW_WIDTH = 850        # Minimum allowable window horizontal dimension (optimized proportion relative to 1000px reference)
+MIN_WINDOW_HEIGHT = 595       # Minimum allowable window vertical dimension (optimized proportion relative to 700px reference)
 
 # =============================================================================
-# PROCESSING CONFIGURATION
+# COMPUTATIONAL PROCESSING CONFIGURATION PARAMETERS
 # =============================================================================
-CPU_MONITOR_INTERVAL_MS = 1000  # CPU monitoring update interval (milliseconds)
-PROGRESS_UPDATE_INTERVAL = 10   # Update progress every N frames during processing
-TEMP_FILE_SUFFIX = '.mp4'       # Suffix for temporary video files
+CPU_MONITOR_INTERVAL_MS = 1000  # Central processing unit performance monitoring refresh interval (milliseconds)
+PROGRESS_UPDATE_INTERVAL = 10   # Operational progress reporting frequency during frame processing sequences
+TEMP_FILE_SUFFIX = '.mp4'       # File extension designation for transient video artifacts
 
 # =============================================================================
-# VIDEO PROCESSING
+# VIDEO SEQUENCE PROCESSING CONFIGURATION
 # =============================================================================
-DEFAULT_FPS = 30                          # Default FPS for video output
-VIDEO_FOURCC = 'mp4v'                     # Video codec four-character code
-MIN_VIDEO_EXPORT_BYTES = 1024             # Minimum acceptable size for processed videos
+DEFAULT_FPS = 30                          # Default temporal frame rate specification for video output sequences
+VIDEO_FOURCC = 'mp4v'                     # Four-character codec identifier for video compression standard
+MIN_VIDEO_EXPORT_BYTES = 1024             # Minimum acceptable file size threshold for processed video artifacts
 
 # =============================================================================
-# WEBCAM CONFIGURATION
+# REAL-TIME WEBCAM ACQUISITION CONFIGURATION
 # =============================================================================
-WEBCAM_TARGET_FPS = 15                    # Target FPS for webcam processing
-WEBCAM_FPS_AVG_WINDOW = 30                # Window size for FPS averaging
-WEBCAM_FPS_REPORT_INTERVAL = 1.0          # How often to report FPS (seconds)
+WEBCAM_TARGET_FPS = 15                    # Target temporal frame rate for real-time webcam processing operations
+WEBCAM_FPS_AVG_WINDOW = 30                # Temporal window dimension for frame rate averaging computations
+WEBCAM_FPS_REPORT_INTERVAL = 1.0          # Reporting frequency interval for performance metrics (seconds)
 
 # =============================================================================
-# UI STYLING - CONSISTENT BLUE THEME
+# GRAPHICAL USER INTERFACE AESTHETIC SPECIFICATIONS - COHERENT BLUE PALETTE
 # =============================================================================
-ACCENT_BLUE = "#007aff"                   # Primary accent color for all interactive elements
-TEXT_PRIMARY = "#ffffff"                  # Main text color (headings, buttons)
-TEXT_SECONDARY = "#cccccc"                # Secondary text (labels, descriptions)
-TEXT_TERTIARY = "#888888"                 # Tertiary text (hints, muted elements)
+ACCENT_BLUE = "#007aff"                   # Principal accent chromatic designation for interactive interface elements
+TEXT_PRIMARY = "#ffffff"                  # Primary textual chromatic specification (headers, interactive controls)
+TEXT_SECONDARY = "#cccccc"                # Secondary textual chromatic specification (descriptive labels, annotations)
+TEXT_TERTIARY = "#888888"                 # Tertiary textual chromatic specification (contextual hints, subdued elements)
 
 # =============================================================================
-# ANIMATION TIMING
+# VISUALIZATION MODE CONFIGURATION PARAMETERS
 # =============================================================================
-BUTTON_ANIMATION_DURATION_MS = 150        # Button hover/press animation duration
-FADE_ANIMATION_DURATION_MS = 300          # Content fade-in animation duration
+VIEW_MODE_SPLIT = "split"                       # Routing identifier for comparative split visualization paradigm
+VIEW_MODE_ORIGINAL = "original"                 # Routing identifier for pristine source material visualization
+VIEW_MODE_ANNOTATED = "annotated"               # Routing identifier for algorithmically enhanced visualization
+VIEW_MODE_DEFAULT = VIEW_MODE_SPLIT             # Default visualization paradigm upon system initialization
 
 # =============================================================================
-# FILE EXTENSIONS
+# ANIMATIONAL TIMING SPECIFICATIONS
+# =============================================================================
+BUTTON_ANIMATION_DURATION_MS = 150        # Interactive control animation duration for hover/press state transitions
+FADE_ANIMATION_DURATION_MS = 300          # Content visibility transition animation duration specification
+VIEW_TRANSITION_DURATION_MS = 300         # Inter-modal visualization transition animation duration
+
+# =============================================================================
+# COMPATIBLE FILE FORMAT EXTENSIONS
 # =============================================================================
 SUPPORTED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff'}
 SUPPORTED_VIDEO_EXTENSIONS = {'.mp4', '.avi', '.mov', '.mkv', '.wmv'}
 
 # =============================================================================
-# CONFIDENCE SLIDER CONFIGURATION
+# DETECTION CONFIDENCE THRESHOLD CONFIGURATION
 # =============================================================================
-CONFIDENCE_MIN = 0.1                     # Minimum confidence threshold (0.0-1.0)
-CONFIDENCE_MAX = 0.9                     # Maximum confidence threshold (0.0-1.0)
-CONFIDENCE_DEFAULT = 0.25                 # Default confidence threshold (0.0-1.0)
+CONFIDENCE_MIN = 0.1                     # Minimum acceptable confidence threshold specification (0.0-1.0 range)
+CONFIDENCE_MAX = 0.9                     # Maximum acceptable confidence threshold specification (0.0-1.0 range)
+CONFIDENCE_DEFAULT = 0.25                 # Default confidence threshold operational parameter (0.0-1.0 range)
 
-# Slider uses integer values (tenths of percent) for better UX
-CONFIDENCE_SLIDER_MIN = 10                # Slider minimum (10 = 0.1 = 10%)
-CONFIDENCE_SLIDER_MAX = 90                # Slider maximum (90 = 0.9 = 90%)
-CONFIDENCE_SLIDER_DEFAULT = 25            # Slider default (25 = 0.25 = 25%)
+# Interface control utilizes integer representation (decimals of percent) for enhanced user experience
+CONFIDENCE_SLIDER_MIN = 10                # Control minimum boundary (10 = 0.1 = 10% confidence)
+CONFIDENCE_SLIDER_MAX = 90                # Control maximum boundary (90 = 0.9 = 90% confidence)
+CONFIDENCE_SLIDER_DEFAULT = 25            # Control default position (25 = 0.25 = 25% confidence)
 
 # =============================================================================
-# ERROR MESSAGES
+# STANDARDIZED ERROR COMMUNICATION MESSAGES
 # =============================================================================
 ERROR_NO_FILE = "No file selected"
 ERROR_PROCESSING_FAILED = "Processing failed"
@@ -84,7 +95,7 @@ ERROR_EXPORT_FAILED = "Export failed"
 ERROR_NO_RESULTS = "No results to export"
 
 # =============================================================================
-# STATUS MESSAGES
+# OPERATIONAL STATUS COMMUNICATION MESSAGES
 # =============================================================================
 STATUS_READY = "Ready"
 STATUS_LOADING = "Loading..."

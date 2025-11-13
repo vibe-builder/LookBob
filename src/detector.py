@@ -1,27 +1,32 @@
 """
-YOLOv8 Object Detection Engine for LookBob
+YOLOv8 Neural Detection Engine for Computer Vision Applications
 
-This module provides computer vision object detection capabilities using the YOLOv8 (You Only Look Once version 8)
-neural network architecture. YOLOv8 is a state-of-the-art object detection model that can identify and locate
-multiple objects in images and videos simultaneously. For non-technical users, think of it as a highly trained
-artificial intelligence system that can look at photos or videos and tell you "I see a person here, a car there,
-and a dog over there" with remarkable speed and accuracy.
+This module implements sophisticated object detection capabilities utilizing the YOLOv8 (You Only Look Once, version 8)
+convolutional neural network architecture. YOLOv8 represents the contemporary state-of-the-art in real-time object
+detection, capable of simultaneously identifying and localizing multiple objects within visual content with exceptional
+temporal efficiency.
 
-The implementation uses Ultralytics' YOLOv8 nano model (yolov8n.pt), which is the smallest and fastest version
-of YOLOv8, making it suitable for running on regular laptop computers without requiring expensive graphics
-processing units (GPUs). This model can detect 80 different types of common objects including people, vehicles,
-animals, and household items.
+For the general user: Consider this module as a highly specialized visual analyst, trained through extensive machine
+learning to examine photographs or video sequences and provide precise cataloging of observable entities. The system
+can articulate findings such as "A human figure is present at coordinates (x, y) with 87% confidence" or "An automobile
+is detected in the lower quadrant with 92% certainty," achieving these analyses with remarkable computational velocity.
 
-Technical details:
-- Uses Ultralytics YOLOv8 framework (https://github.com/ultralytics/ultralytics)
-- Model: yolov8n.pt (6.2 MB, optimized for speed over accuracy)
-- Runs on CPU only (no GPU required)
-- Input: RGB images as NumPy arrays
-- Output: List of detected objects with labels, bounding boxes, and confidence scores
+Technical implementation employs the Ultralytics YOLOv8 nano configuration (yolov8n.pt), representing the most compact
+and computationally efficient variant of the YOLOv8 architecture. This optimization enables deployment on conventional
+computing platforms without requiring discrete graphics processing units. The model encompasses detection capabilities
+for 80 distinct categorical classes including anthropomorphic subjects, vehicular objects, animal species, and domestic
+artifacts.
 
-Sources:
-- Ultralytics YOLOv8: https://docs.ultralytics.com/models/yolov8/
-- YOLOv8 paper: https://arxiv.org/abs/2305.04206
+Computational specifications:
+- Framework: Ultralytics YOLOv8 implementation (https://github.com/ultralytics/ultralytics)
+- Model configuration: yolov8n.pt (6.2 MB memory footprint, velocity-optimized parameters)
+- Processing architecture: CPU-exclusive execution (discrete GPU unnecessary)
+- Input specifications: RGB pixel matrices as NumPy multidimensional arrays
+- Output specifications: Structured detection arrays containing categorical labels, spatial boundaries, and probabilistic confidence metrics
+
+Research foundations:
+- Ultralytics YOLOv8 documentation: https://docs.ultralytics.com/models/yolov8/
+- YOLOv8 architectural research: https://arxiv.org/abs/2305.04206
 """
 
 import cv2
@@ -35,31 +40,59 @@ import tempfile
 
 class YOLODetector:
     """
-    A wrapper class for Ultralytics YOLOv8 object detection that simplifies usage within the LookBob application.
+    Specialized Interface for Ultralytics YOLOv8 Object Detection Framework
 
-    This class handles the initialization of the YOLOv8 model, runs inference on image frames, and formats the
-    results in a way that's easy for the rest of the application to use. It's designed to work with the MediaProcessor
-    class to provide end-to-end object detection capabilities.
+    This class provides a meticulously engineered abstraction layer for the Ultralytics YOLOv8 object detection framework,
+    streamlining the integration of neural network inference capabilities within the LookBob application ecosystem.
+    The implementation manages model initialization protocols, executes inference operations on visual frames, and
+    structures analytical results in a format optimized for downstream application consumption. The architecture
+    is specifically designed to interoperate seamlessly with the MediaProcessor component, establishing a cohesive
+    end-to-end object detection pipeline.
 
-    For everyday users: This is like having a professional photographer with a keen eye for detail who can
-    instantly identify and point out every object in your photos or videos.
+    For the general user: Consider this class as a master curator in an art gallery, possessing exceptional visual
+    acuity and encyclopedic knowledge of object recognition. The system can instantaneously analyze any visual
+    composition and provide detailed cataloging of all discernible elements, from the most prominent subjects to
+    the most subtle background details.
+
+    Technical architecture:
+    - Model lifecycle management with automatic resource provisioning
+    - Optimized inference execution with configurable performance parameters
+    - Comprehensive result formatting and confidence thresholding
+    - OpenVINO runtime integration for enhanced computational efficiency
+    - Robust error handling and diagnostic capabilities
+    - Memory-efficient processing with automatic cleanup procedures
+
+    Integration capabilities:
+    - Seamless MediaProcessor interoperability for complete analysis workflows
+    - Configurable detection sensitivity through confidence threshold adjustment
+    - Support for various input formats and preprocessing requirements
+    - Structured output formatting for GUI visualization and data export
     """
 
     def __init__(self, model_path: str = "yolov8n.pt", conf_threshold: float = 0.25):
         """
-        Creates a new YOLOv8 detector instance and loads the neural network model with optimized settings.
+        Initialize YOLOv8 Detection Engine with Specified Configuration Parameters
 
-        When you create a detector, it downloads (if needed) and loads the YOLOv8 nano model into memory.
-        This model has been trained on millions of images to recognize 80 different types of objects.
-        The detector is configured with performance optimizations for CPU-based inference.
+        This constructor establishes a new instance of the YOLOv8 object detection framework, managing the complete
+        model acquisition and initialization sequence. Upon instantiation, the system automatically provisions the
+        YOLOv8 nano neural network model into system memory when not already present locally. The model architecture
+        has been trained on extensive visual datasets comprising millions of annotated images, enabling recognition
+        of 80 distinct object categories. The detector implementation incorporates performance optimizations specifically
+        tailored for CPU-based computational inference.
+
+        For the general user: When you initialize this detection system, it's analogous to commissioning a specialized
+        analytical laboratory. The system automatically ensures all necessary equipment and reference materials are
+        available, preparing a comprehensive analytical toolkit calibrated for precision object identification.
 
         Args:
-            model_path (str): File path to the YOLOv8 model weights file. If the file doesn't exist locally,
-                             it will be automatically downloaded from Ultralytics' servers. Defaults to "yolov8n.pt"
-                             (the nano model, smallest and fastest version).
-            conf_threshold (float): Minimum confidence score required for a detection to be reported.
-                                   Values range from 0.0 (report everything, including uncertain detections)
-                                   to 1.0 (only report very confident detections). Default is 0.25.
+            model_path (str): Designated filesystem location for the YOLOv8 neural network weight parameters.
+                             When the specified file is absent from local storage, the system will autonomously
+                             acquire the model from Ultralytics' official repositories. Default configuration
+                             specifies "yolov8n.pt" (nano variant, representing the most compact and rapid implementation).
+            conf_threshold (float): Minimum probabilistic confidence threshold requisite for detection reporting.
+                                   Acceptable range spans from 0.0 (inclusive reporting of all detections, encompassing
+                                   uncertain identifications) to 1.0 (exclusive reporting of highly confident detections).
+                                   Default configuration establishes 0.25 as the operational threshold.
         """
         # Input validation
         if not isinstance(model_path, str) or not model_path.strip():
@@ -218,47 +251,48 @@ class YOLODetector:
 
     def detect(self, frame: np.ndarray, imgsz: int = 640, half: bool = True, rect: bool = True, batch: int = 4, vid_stride: int = 3) -> List[Dict]:
         """
-        Analyzes a single image frame to find and identify objects using the YOLOv8 neural network with advanced optimizations.
+        Execute Neural Network Inference on Visual Frame with Configurable Performance Optimization
 
-        This method takes an image (represented as a NumPy array of pixel values) and passes it through
-        the YOLOv8 model using configurable performance optimizations. The model processes the image and returns
-        information about any objects it detected, including what type of object it is, where it's located
-        in the image, and how confident the model is in its identification.
+        This method conducts comprehensive analysis of a single visual frame, employing the YOLOv8 neural network
+        with sophisticated performance optimization parameters. The system processes pixel matrices through the
+        convolutional network architecture, generating structured intelligence regarding detected objects including
+        categorical classification, spatial positioning, and probabilistic confidence assessments.
 
-        For non-technical users: Imagine showing a photo to an expert observer who can instantly tell you
-        "There's a red car in the bottom-left corner, I'm 85% sure about that" and "There's a person
-        standing in the middle, I'm 92% confident." These advanced settings help the expert work at
-        optimal speed and accuracy based on your specific needs.
+        For non-technical users: Imagine consulting a master visual analyst who can instantaneously examine any
+        photographic composition and provide detailed assessments such as "An automobile is positioned in the
+        lower-left quadrant with 85% analytical confidence" or "A human subject occupies the central region
+        with 92% certainty." These configurable parameters enable the analytical system to operate at optimal
+        efficiency while maintaining precision appropriate to specific operational requirements.
 
-        Performance optimizations (configurable):
-        - imgsz: Image size for inference (640 provides good speed/accuracy balance)
-        - half: Half-precision (FP16) for faster processing on compatible hardware
-        - rect: Rectangular inference with minimal padding for efficiency
-        - batch: Process multiple images simultaneously for better throughput
-        - vid_stride: Skip frames in video processing for speed optimization
+        Performance optimization parameters (configurable):
+        - imgsz: Inference image dimensionality (640 pixels provides optimal speed/accuracy equilibrium)
+        - half: Half-precision floating point computation (FP16) for enhanced processing velocity
+        - rect: Rectangular inference paradigm with minimal spatial padding for computational efficiency
+        - batch: Parallel processing batch size for improved computational throughput
+        - vid_stride: Frame interval for video sequence processing optimization
 
         Args:
-            frame (np.ndarray): A three-dimensional NumPy array representing an image in RGB color format.
-                               Shape should be (height, width, 3) where height and width are the image
-                               dimensions in pixels, and 3 represents the red, green, and blue color channels.
-            imgsz (int): Image size for inference. Default 640 provides balanced speed and accuracy.
-            half (bool): Enable half-precision (FP16) inference. Default True for better performance.
-            rect (bool): Enable rectangular inference with minimal padding. Default True for efficiency.
-            batch (int): Batch size for processing multiple images. Default 4 for good throughput.
-            vid_stride (int): Frame stride for video processing. Higher values skip more frames for faster
-                             processing (default 3 means process every 3rd frame).
+            frame (np.ndarray): Three-dimensional NumPy matrix representing visual content in RGB color space.
+                               Matrix configuration must adhere to (height, width, 3) dimensionality where height
+                               and width represent pixel dimensions and 3 denotes RGB color channel composition.
+            imgsz (int): Inference image resolution specification. Default 640 provides balanced performance characteristics.
+            half (bool): Activate half-precision (FP16) inference computation. Default True for enhanced performance.
+            rect (bool): Implement rectangular inference with minimal spatial augmentation. Default True for efficiency.
+            batch (int): Parallel processing batch configuration. Default 4 optimizes computational throughput.
+            vid_stride (int): Video sequence frame interval. Elevated values reduce processing frequency for
+                             enhanced temporal performance (default 3 processes every third frame).
 
         Returns:
-            List[Dict]: A list of dictionaries, where each dictionary represents one detected object.
-                       Each detection dictionary contains:
-                       - 'label' (str): The name of the detected object class (e.g., 'person', 'car', 'dog')
-                       - 'box' (tuple): Bounding box coordinates as (x, y, width, height) where:
-                         * x, y: Top-left corner coordinates of the bounding box
-                         * width, height: Dimensions of the bounding box in pixels
-                       - 'confidence' (float): Confidence score between 0.0 and 1.0 indicating how sure
-                         the model is about this detection (higher values = more confident)
+            List[Dict]: Structured array of detection dictionaries, each representing an identified object entity.
+                       Individual detection dictionaries contain the following structured elements:
+                       - 'label' (str): Categorical designation of detected object class (e.g., 'person', 'car', 'dog')
+                       - 'box' (tuple): Spatial boundary coordinates formatted as (x, y, width, height) where:
+                         * x, y: Superior-left coordinate positions of the bounding container
+                         * width, height: Dimensional extents of the bounding container in pixel units
+                       - 'confidence' (float): Probabilistic confidence metric ranging from 0.0 to 1.0 indicating
+                         analytical certainty regarding detection validity (elevated values denote greater confidence)
 
-                       Returns an empty list if no objects are detected or if there's an error.
+                       Returns empty collection when no object detections occur or processing anomalies arise.
         """
         # Input validation
         if not isinstance(frame, np.ndarray) or frame.ndim != 3 or frame.shape[2] != 3:
@@ -329,22 +363,24 @@ class YOLODetector:
 
     def get_model_info(self) -> Dict:
         """
-        Retrieves detailed information about the currently loaded YOLOv8 model.
+        Extract Comprehensive Metadata Regarding the Active YOLOv8 Neural Architecture
 
-        This method provides metadata about the YOLOv8 model that's currently in use, including
-        its configuration, capabilities, and the classes it can detect. This information is useful
-        for debugging, user interface display, or understanding what the model is capable of detecting.
+        This method provides structured metadata concerning the operational YOLOv8 model configuration,
+        encompassing architectural specifications, operational parameters, and detection capabilities.
+        The returned information facilitates debugging procedures, user interface configuration, and
+        comprehensive understanding of the model's analytical competencies.
 
-        For everyday users: This is like asking your expert observer "What kinds of things can you
-        recognize?" and getting a complete list of all the objects they're trained to identify.
+        For the general user: This function is analogous to querying your expert visual analyst regarding
+        their specialized knowledge domains, receiving a comprehensive catalog of all object categories
+        they have been trained to identify and classify with precision.
 
         Returns:
-            Dict: A dictionary containing model information with the following keys:
-                - 'model_name' (str): Human-readable name of the model (e.g., "YOLOv8 Nano")
-                - 'model_path' (str): File path or identifier of the model file being used
-                - 'conf_threshold' (float): The current confidence threshold setting (0.0 to 1.0)
-                - 'classes' (List[str]): List of all object classes this model can detect,
-                  such as ['person', 'car', 'dog', 'cat', 'chair', ...] (typically 80 classes for YOLOv8)
+            Dict: Structured metadata container containing the following informational elements:
+                - 'model_name' (str): Descriptive designation for the neural architecture (e.g., "YOLOv8 Nano")
+                - 'model_path' (str): Filesystem location or unique identifier for the operational model parameters
+                - 'conf_threshold' (float): Current probabilistic confidence threshold configuration (0.0 to 1.0 range)
+                - 'classes' (List[str]): Comprehensive enumeration of detectable object categories,
+                  exemplified by ['person', 'car', 'dog', 'cat', 'chair', ...] (standard YOLOv8 encompasses 80 categories)
         """
         return {
             'model_name': 'YOLOv8 Nano',

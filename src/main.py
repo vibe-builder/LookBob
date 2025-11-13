@@ -1,6 +1,27 @@
 """
-LookBob - Windows Desktop Object Detection MVP
-Main application entry point with PyQt6 UI and real YOLOv8 inference
+LookBob: Principal Application Module for Windows-Based Object Detection
+
+This module serves as the primary entry point for the LookBob object detection system, orchestrating the integration
+of PyQt6 graphical interface components with real-time YOLOv8 neural network inference capabilities. The implementation
+establishes a multi-threaded architecture to ensure responsive user interaction during computationally intensive
+computer vision operations.
+
+For the general user: Consider this module as the conductor of an orchestra, coordinating various specialized components
+- the visual interface, the neural network detector, and the media processor - to deliver a cohesive object detection
+experience. The system maintains user interface responsiveness through background processing, allowing you to continue
+interacting with the application while complex analyses proceed behind the scenes.
+
+Technical architecture:
+- Multi-threaded execution model preventing UI blocking during intensive operations
+- Signal-slot communication framework for inter-component coordination
+- Background worker pattern for video processing and webcam operations
+- Robust error handling and resource management throughout the application lifecycle
+
+Key responsibilities:
+- Application initialization and component orchestration
+- Thread management and background processing coordination
+- User interface and neural processing integration
+- System resource management and cleanup procedures
 """
 
 import sys
@@ -38,7 +59,32 @@ from constants import (
 
 
 class ProcessingWorker(QObject):
-    """Worker thread for processing operations to keep UI responsive."""
+    """
+    Background Processing Coordinator for Computational Operations
+
+    This class implements a worker thread pattern specifically designed to maintain user interface responsiveness
+    during computationally intensive object detection operations. By executing neural network inference and media
+    processing in a separate thread, the system prevents the graphical interface from becoming unresponsive during
+    complex analyses of images and video streams.
+
+    For the general user: Think of this as a dedicated laboratory technician working behind the scenes. While you
+    interact with the main application interface, this component handles the heavy lifting of analyzing your photos
+    and videos, ensuring the system remains responsive and providing regular progress updates.
+
+    Technical implementation:
+    - Inherits from QObject to enable Qt signal-slot communication across thread boundaries
+    - Implements comprehensive error handling and resource cleanup procedures
+    - Supports multiple operational modes: static image processing, video stream analysis, and real-time webcam inference
+    - Provides adaptive frame processing strategies for video content optimization
+    - Manages temporary file artifacts during processing operations
+
+    Signal interface:
+    - finished: Indicates completion of processing operations
+    - progress: Communicates status updates during processing
+    - error: Reports error conditions requiring user attention
+    - image_ready: Delivers processed image results for display
+    - detections_ready: Provides structured detection data for export operations
+    """
 
     # Signals
     finished = pyqtSignal()  # Processing completed
@@ -232,8 +278,6 @@ class ProcessingWorker(QObject):
                 frame_count += 1
                 if frame_count % PROGRESS_UPDATE_INTERVAL == 0:  # Update progress every N frames
                     self.progress.emit(f"Processed {frame_count} frames...")
-                self.finished.emit()
-                return
 
             self.progress.emit("Preparing results...")
 
@@ -583,7 +627,33 @@ class ProcessingWorker(QObject):
 
 
 class LookBobApp:
-    """Main application class."""
+    """
+    Principal Application Controller for Object Detection System
+
+    This class serves as the central coordinator for the LookBob object detection application, managing the lifecycle
+    of all system components and establishing the necessary connections between the user interface, neural processing
+    engine, and media handling subsystems. It implements a modular initialization pattern that ensures proper component
+    sequencing and dependency resolution.
+
+    For the general user: Consider this class as the project manager overseeing the entire object detection operation.
+    It ensures that all the specialized components - the visual interface, the AI detector, and the media processor -
+    are properly initialized and working together harmoniously to deliver a seamless user experience.
+
+    Architectural responsibilities:
+    - Component initialization sequencing and dependency management
+    - Signal-slot connection establishment between UI and processing components
+    - Thread management for background processing operations
+    - Application lifecycle coordination from startup through shutdown
+    - Error handling and graceful degradation strategies
+    - Resource cleanup and memory management procedures
+
+    Initialization phases:
+    1. Component instantiation and basic configuration
+    2. Inter-component signal connection establishment
+    3. Background thread creation and worker assignment
+    4. User interface presentation and event loop initiation
+    5. Graceful shutdown and resource deallocation procedures
+    """
 
     def __init__(self, qt_app):
         # Store the QApplication instance
@@ -601,7 +671,6 @@ class LookBobApp:
         self.initialized = False
 
         # UI modules will be imported later in initialize() method
-        self.initialized = True
 
     def initialize(self) -> bool:
         """Initialize all components."""
@@ -731,7 +800,31 @@ class LookBobApp:
 
 
 def main():
-    """Application entry point."""
+    """
+    Primary Application Entry Point and Execution Coordinator
+
+    This function serves as the initial execution vector for the LookBob object detection system, establishing
+    the fundamental Qt application framework and coordinating the initialization sequence. It implements
+    comprehensive error handling to ensure graceful system startup and provides clear diagnostic information
+    when operational prerequisites cannot be satisfied.
+
+    For the general user: This function acts as the ignition system for the entire application. It checks that
+    all necessary conditions are met - like having a graphical desktop environment - before starting the
+    object detection system, ensuring you receive clear guidance if something prevents normal operation.
+
+    Execution responsibilities:
+    - Qt application framework initialization and configuration
+    - Graphical environment capability verification
+    - Primary application controller instantiation
+    - Exception handling and diagnostic reporting
+    - Graceful shutdown coordination and resource cleanup
+
+    System requirements validation:
+    - Verifies availability of graphical desktop environment
+    - Confirms PyQt6 installation and operational capability
+    - Validates display system compatibility for GUI operations
+    - Provides detailed error diagnostics for troubleshooting scenarios
+    """
     # Change to src directory
     os.chdir(Path(__file__).parent)
 

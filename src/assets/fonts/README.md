@@ -1,29 +1,29 @@
-# SF Pro Font Assets
+# SF Pro Typeface Resource Repository
 
-This directory is for embedding Apple's SF Pro fonts to achieve authentic macOS typography in LookBob.
+This designated directory serves as the repository for Apple's SF Pro typeface collection, enabling the implementation of authentic macOS typographical aesthetics within the LookBob application framework.
 
-## Required Fonts
+## Essential Typeface Specifications
 
-Download SF Pro fonts from Apple's developer resources:
+Procure SF Pro typeface resources from Apple's official developer repository:
 - https://developer.apple.com/fonts/
 
-Required font files (place in this directory):
+Mandatory typeface artifacts (to be positioned within this directory):
 - `SF-Pro-Display-Regular.ttf`
-- `SF-Pro-Text-Regular.ttf` (optional, for additional weights)
+- `SF-Pro-Text-Regular.ttf` (optional supplementary weight specification)
 
-## Licensing Note
+## Intellectual Property Considerations
 
-SF Pro fonts are proprietary Apple fonts. Ensure you have proper licensing before distribution.
+SF Pro typefaces constitute proprietary Apple intellectual property. Ensure appropriate licensing compliance prior to distribution or deployment scenarios.
 
-## Fallback
+## Degradation Strategy
 
-If SF Pro fonts are not available, the application will automatically fall back to:
-- Windows: Segoe UI Variable
-- Cross-platform: System default sans-serif fonts
+In circumstances where SF Pro typefaces remain unavailable, the application will systematically transition to platform-appropriate alternatives:
+- Microsoft Windows environment: Segoe UI Variable specification
+- Cross-platform implementations: System default sans-serif typeface classification
 
-## Usage
+## Implementation Protocol
 
-Fonts are loaded automatically in `ui.py` MainWindow initialization:
+Typeface resources are automatically assimilated during `ui.py` MainWindow initialization sequence:
 
 ```python
 font_path = "assets/fonts/SF-Pro-Display-Regular.ttf"
@@ -31,5 +31,5 @@ font_id = QFontDatabase.addApplicationFont(font_path)
 if font_id != -1:
     font_family = QFontDatabase.applicationFontFamilies(font_id)[0]
 else:
-    font_family = "Segoe UI Variable"  # Windows fallback
+    font_family = "Segoe UI Variable"  # Microsoft Windows alternative specification
 ```

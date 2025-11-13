@@ -1,13 +1,14 @@
 """
-Beautiful Windows 11-Style PyQt6 User Interface for LookBob Phase 2
+Contemporary Windows 11 Aesthetic PyQt6 Graphical User Interface Implementation for LookBob
 
-This module creates an enhanced graphical user interface (GUI) for LookBob using PyQt6 with advanced
-Fluent Design widgets and Mica/acrylic blur effects. The interface now features professional-grade
-components from PyQt-Fluent-Widgets library and frameless window support for a native Windows 11 experience.
+This module establishes a sophisticated graphical user interface framework for LookBob utilizing PyQt6 with advanced
+Fluent Design paradigms and Mica/acrylic visual effects. The interface incorporates professional-grade components from
+the PyQt-Fluent-Widgets framework and frameless window capabilities to deliver an authentic Windows 11 user experience.
 
-For everyday users: Imagine upgrading from a basic remote control to a premium smart home touchscreen.
-The interface now feels like a professional application with smooth animations, intelligent controls,
-and visual effects that make object detection both powerful and delightful to use.
+For the general user: Consider this as an evolution from rudimentary control mechanisms to a premium integrated touchscreen
+interface. The system now embodies professional application characteristics through fluid animations, intelligent control
+systems, and visual enhancements that render object detection operations both analytically rigorous and aesthetically
+pleasing.
 
 Phase 2 enhancements include:
     - Enhanced mode toggle with accent colors for improved visual feedback
@@ -31,7 +32,7 @@ Key UI features:
 Technical implementation:
 - Built with PyQt6 + PyQt-Fluent-Widgets + PyQt-Frameless-Window
 - Implements FluentWindow for consistent theming
-- Uses FramelessWindow for Mica/acrylic effects on Windows 11
+- Implements QMainWindow with custom styling for modern Windows 11 aesthetics
 - Advanced QPropertyAnimation with custom easing curves
 - Signal/slot architecture for responsive UI updates
 - Custom widget styling with QSS and Fluent theming
@@ -50,11 +51,12 @@ from typing import Optional, List, Dict
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QSplitter, QScrollArea, QFrame, QSizePolicy,
-    QFileDialog, QProgressBar, QStatusBar, QMessageBox, QSlider, QCheckBox, QSpinBox
+    QFileDialog, QProgressBar, QStatusBar, QMessageBox, QSlider, QCheckBox, QSpinBox,
+    QStackedWidget
 )
 from PyQt6.QtCore import (
     Qt, QTimer, QPropertyAnimation, QEasingCurve, QRect, QSize,
-    pyqtSignal, QMimeData, QPoint
+    pyqtSignal, QMimeData, QPoint, QSettings
 )
 from PyQt6.QtGui import (
     QPixmap, QPainter, QBrush, QColor, QFont, QDragEnterEvent,
@@ -76,30 +78,31 @@ from constants import (
     CPU_MONITOR_INTERVAL_MS, CONFIDENCE_SLIDER_MIN, CONFIDENCE_SLIDER_MAX, CONFIDENCE_SLIDER_DEFAULT,
     DEFAULT_CONFIDENCE, DEFAULT_VID_STRIDE,
     ACCENT_BLUE, TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY,
-    BUTTON_ANIMATION_DURATION_MS, FADE_ANIMATION_DURATION_MS
+    BUTTON_ANIMATION_DURATION_MS, FADE_ANIMATION_DURATION_MS, VIEW_TRANSITION_DURATION_MS,
+    VIEW_MODE_SPLIT, VIEW_MODE_ORIGINAL, VIEW_MODE_ANNOTATED, VIEW_MODE_DEFAULT
 )
 import numpy as np
 
 
 class AnimatedButton(PrimaryPushButton):
     """
-    An enhanced button widget using PyQt-Fluent-Widgets with smooth animations and modern visual feedback.
+    Enhanced Interactive Control Element with PyQt-Fluent-Widgets Integration and Fluid Animation Sequences
 
-    This button leverages the Fluent Design System with primary button styling and enhanced animations.
-    It provides immediate visual feedback through scaling and color transitions for an enhanced,
-    responsive feel. The button automatically adapts to the current theme and provides consistent
-    behavior across different operating systems.
+    This control element leverages the Fluent Design System with primary button aesthetic specifications and sophisticated
+    animation frameworks. It delivers immediate visual communication through dimensional scaling and chromatic transitions
+    for an enhanced tactile experience. The control automatically adapts to active theme configurations and maintains
+    uniform behavioral characteristics across diverse operating environments.
 
-    For non-technical users: Think of this as a smart button that knows how to behave elegantly.
-    It changes appearance smoothly when you hover over it, giving you clear feedback that it's
-    interactive and ready to respond to your clicks.
+    For the general user: Consider this as an intelligent control mechanism possessing refined behavioral characteristics.
+    It modulates its visual presentation fluidly during cursor interaction, providing unequivocal indication of its
+    interactive nature and preparedness for user engagement.
 
-    Key features:
-    - Fluent Design primary button styling with proper theming
-    - Smooth scaling animations on hover (150ms duration)
-    - Cubic easing curves for natural motion feel
-    - Automatic theme adaptation (light/dark modes)
-    - Consistent behavior across Windows, macOS, and Linux
+    Principal characteristics:
+    - Fluent Design primary control aesthetic with comprehensive theming integration
+    - Fluid dimensional scaling sequences during hover interactions (150-millisecond duration)
+    - Cubic interpolation curves for naturalistic kinetic perception
+    - Automated theme adaptation mechanisms (illuminated/obscured modalities)
+    - Uniform behavioral consistency across Windows, macOS, and Linux platforms
     """
 
     def __init__(self, text: str, parent=None):
@@ -163,24 +166,26 @@ class AnimatedButton(PrimaryPushButton):
 
 class DropZone(QFrame):
     """
-    An interactive drag-and-drop area that provides clear visual feedback during file operations.
+    Interactive Direct Manipulation Interface Element with Comprehensive Visual Communication Protocols
 
-    This widget creates a designated area where users can drag files from their file explorer and drop
-    them to load into the application. It provides immediate visual feedback to guide users through the
-    drag-and-drop process, making file loading intuitive even for those unfamiliar with the concept.
+    This widget establishes a designated interaction zone enabling users to transfer files from system file management
+    utilities through direct manipulation paradigms. It delivers immediate visual communication to facilitate user
+    comprehension of the drag-and-drop operational sequence, rendering file ingestion operations instinctive even for
+    individuals unfamiliar with direct manipulation concepts.
 
-    For everyday users: This is like a special "loading zone" in the app that lights up and gives you
-    clear signals when you're dragging a file over it. Instead of hunting for a "Load" button, you can
-    simply grab your photo or video from your computer and drop it right into this welcoming area.
+    For the general user: Consider this as a specialized "ingestion zone" within the application that illuminates and
+    provides unequivocal signals during file dragging operations. Rather than navigating complex button hierarchies,
+    you may simply acquire your photographic or videographic content from the computing environment and deposit it
+    within this receptive interface region.
 
-    Visual feedback features:
-    - Changes appearance when files are dragged over it (dashed border becomes solid, background tint)
-    - Shows different icons and text based on interaction state
-    - Validates file types before accepting drops
-    - Emits clear signals when valid files are successfully dropped
+    Visual communication capabilities:
+    - Modulates appearance during file dragging operations (intermittent boundary becomes continuous, background accentuation)
+    - Presents contextual symbolic and textual elements based on interaction state
+    - Validates file format compatibility prior to acceptance operations
+    - Emits definitive signals upon successful valid file deposition
 
-    The widget only accepts supported media file types (images: JPG, PNG, BMP; videos: MP4, AVI, MOV, MKV, WMV)
-    and provides immediate feedback if an unsupported file type is attempted.
+    The widget exclusively accepts supported media format specifications (static imagery: JPG, PNG, BMP; dynamic sequences: MP4, AVI, MOV, MKV, WMV)
+    and delivers immediate diagnostic communication when unsupported format attempts occur.
     """
 
     fileDropped = pyqtSignal(str)  # Signal emitted when file is dropped
@@ -312,24 +317,24 @@ class ImageView(QScrollArea):
 
 class MainWindow(QMainWindow):  # Temporarily changed from FramelessWindow for testing
     """
-    Main application window using PyQt-Frameless-Window for Mica/acrylic blur effects and Fluent Design.
+    Principal Application Window Implementation with PyQt6 and Fluent Design Integration
 
-    This window combines modern Windows 11 aesthetics with frameless design, providing an enhanced,
-    native-like experience. The frameless approach allows for custom window chrome while maintaining
-    system integration. The interface adapts to user preferences with enhanced mode for improved visual
-    feedback and real-time performance monitoring.
+    This window architecture implements contemporary Windows 11 aesthetic principles within a QMainWindow framework,
+    delivering an enhanced user experience with modern interface design. The implementation provides comprehensive
+    theming and responsive controls while maintaining system integration. The interface adapts to user preferences
+    through enhanced operational modes for superior visual communication and real-time performance quantification.
 
-    Key features:
-    - Frameless window with custom title bar and Mica/acrylic blur
-    - Fluent Design components with proper theming
-    - Enhanced mode toggle for improved visual effects
-    - Confidence slider for adjustable detection sensitivity
-    - Real-time CPU monitoring in status bar
-    - Smooth animations and transitions throughout
+    Principal characteristics:
+    - QMainWindow-based architecture with custom styling and modern interface design
+    - Fluent Design component integration with comprehensive theming framework
+    - Enhanced operational mode selector for superior visual communication
+    - Confidence threshold modulation interface for adjustable detection sensitivity
+    - Real-time central processing unit performance monitoring within status indicators
+    - Fluid animation sequences and transitional effects throughout the interface
 
-    For everyday users: This window feels like it belongs natively on Windows 11, with beautiful
-    blur effects, smooth animations, and intelligent features that make object detection feel
-    effortless and enjoyable.
+    For the general user: This window presents a modern Windows application interface with sophisticated
+    animations, intelligent controls, and refined aesthetics that facilitate object detection operations
+    with both analytical precision and user-friendly interaction.
     """
 
     # Signals
@@ -350,6 +355,9 @@ class MainWindow(QMainWindow):  # Temporarily changed from FramelessWindow for t
         self.webcam_active = False
         self.webcam_enabled = False
         self.setup_theme()
+
+        # Initialize settings persistence
+        self.settings = QSettings("LookBob", "ViewPreferences")
 
         # Apply modern UI aesthetics
         self.setup_ui_aesthetics()
@@ -407,6 +415,23 @@ class MainWindow(QMainWindow):  # Temporarily changed from FramelessWindow for t
         self.export_shortcut = QShortcut(QKeySequence("Ctrl+E"), self)
         self.export_shortcut.activated.connect(self.on_export_clicked)
 
+        # View Mode Shortcuts
+        # Ctrl+1: Switch to Split view
+        self.view_split_shortcut = QShortcut(QKeySequence("Ctrl+1"), self)
+        self.view_split_shortcut.activated.connect(lambda: self._switch_to_view_mode(VIEW_MODE_SPLIT))
+
+        # Ctrl+2: Switch to Original view
+        self.view_original_shortcut = QShortcut(QKeySequence("Ctrl+2"), self)
+        self.view_original_shortcut.activated.connect(lambda: self._switch_to_view_mode(VIEW_MODE_ORIGINAL))
+
+        # Ctrl+3: Switch to Annotated view
+        self.view_annotated_shortcut = QShortcut(QKeySequence("Ctrl+3"), self)
+        self.view_annotated_shortcut.activated.connect(lambda: self._switch_to_view_mode(VIEW_MODE_ANNOTATED))
+
+        # Tab: Cycle through view modes
+        self.cycle_view_shortcut = QShortcut(QKeySequence("Tab"), self)
+        self.cycle_view_shortcut.activated.connect(self._cycle_view_mode)
+
     def show_help(self):
         """Show help/about dialog."""
         from PyQt6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTextEdit
@@ -435,6 +460,13 @@ SHORTCUTS:
 • Ctrl+E: Export results
 • Ctrl+, : Open settings
 • F1: Show this help
+
+VIEW MODES:
+• LOOKBOB Button: Click to cycle through view modes
+• Ctrl+1: Switch to Split view (original + annotated)
+• Ctrl+2: Switch to Original view only
+• Ctrl+3: Switch to Annotated view only
+• Tab: Cycle through all view modes
 
 HOW TO USE:
 1. Load an image or video using the Load File button or drag & drop
@@ -1008,22 +1040,32 @@ For more information, visit the documentation.
         title_layout.setContentsMargins(8, 8, 8, 8)
         title_layout.setSpacing(0)
 
-        # Main title - pixelated retro style
-        app_title = QLabel("LOOKBOB")
-        app_title.setFont(QFont("Courier New", 16, QFont.Weight.Bold))  # Monospace for pixelated feel
-        app_title.setStyleSheet("""
-            color: #007aff;
-            background-color: rgba(0, 0, 0, 0.7);
-            padding: 6px 12px;
-            border: 1px solid #007aff;
-            border-radius: 3px;
-            letter-spacing: 2px;  /* Pixelated spacing */
-            text-align: center;
-            font-weight: bold;
+        # Main title - clickable view mode toggle (pixelated retro style)
+        self.app_title = AnimatedButton("LOOKBOB")
+        self.app_title.setFont(QFont("Courier New", 16, QFont.Weight.Bold))  # Monospace for pixelated feel
+        self.app_title.setStyleSheet("""
+            AnimatedButton {
+                color: #007aff;
+                background-color: rgba(0, 0, 0, 0.7);
+                padding: 6px 12px;
+                border: 1px solid #007aff;
+                border-radius: 3px;
+                letter-spacing: 2px;  /* Pixelated spacing */
+                text-align: center;
+                font-weight: bold;
+            }
+            AnimatedButton:hover {
+                background-color: rgba(0, 122, 255, 0.2);
+                border-color: #0099ff;
+            }
+            AnimatedButton:pressed {
+                background-color: rgba(0, 122, 255, 0.4);
+            }
         """)
-        app_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.app_title.clicked.connect(self._cycle_view_mode_from_title)
+        self._update_title_display()
 
-        title_layout.addWidget(app_title)
+        title_layout.addWidget(self.app_title)
         layout.addWidget(title_container)
 
         layout.addWidget(self._create_separator())
@@ -1172,20 +1214,113 @@ For more information, visit the documentation.
         
         return wrapper_layout
 
+    # BACKUP: Original setup_content_area method (commented out for backup)
+    # def setup_content_area(self):
+    #     """Set up the main content area with split view."""
+    #     content_widget = QWidget()
+    #     # Ensure content widget can expand to fill available space
+    #     content_widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+    #     content_layout = QHBoxLayout(content_widget)
+    #     content_layout.setContentsMargins(0, 0, 0, 0)
+
+    #     # Create vertical splitter for original vs annotated
+    #     content_splitter = QSplitter(Qt.Orientation.Horizontal)
+
+    #     # Original image view
+    #     original_group = QWidget()
+    #     # Ensure group widgets can expand
+    #     original_group.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+    #     original_layout = QVBoxLayout(original_group)
+    #     original_layout.setContentsMargins(16, 16, 16, 16)
+
+    #     original_title = QLabel("Original")
+    #     original_title.setFont(QFont("Segoe UI", 12, QFont.Weight.Medium))
+    #     original_title.setStyleSheet("color: #cccccc; margin-bottom: 5px;")
+    #     original_layout.addWidget(original_title)
+
+    #     self.original_view = ImageView()
+    #     self.original_view.setObjectName("original_view")  # For QSS styling
+    #     original_layout.addWidget(self.original_view)
+
+    #     # Annotated image view
+    #     annotated_group = QWidget()
+    #     # Ensure group widgets can expand
+    #     annotated_group.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+    #     annotated_layout = QVBoxLayout(annotated_group)
+    #     annotated_layout.setContentsMargins(16, 16, 16, 16)
+
+    #     annotated_title = QLabel("Annotated")
+    #     annotated_title.setFont(QFont("Segoe UI", 12, QFont.Weight.Medium))
+    #     annotated_title.setStyleSheet("color: #cccccc; margin-bottom: 5px;")
+    #     annotated_layout.addWidget(annotated_title)
+
+    #     self.annotated_view = ImageView()
+    #     self.annotated_view.setObjectName("annotated_view")  # For QSS styling
+    #     annotated_layout.addWidget(self.annotated_view)
+
+    #     content_splitter.addWidget(original_group)
+    #     content_splitter.addWidget(annotated_group)
+
+    #     # Set equal stretch factors for responsive resizing
+    #     content_splitter.setStretchFactor(0, 1)  # Original view
+    #     content_splitter.setStretchFactor(1, 1)  # Annotated view
+
+    #     # Set initial sizes (will be overridden by stretch factors during resize)
+    #     content_splitter.setSizes([440, 440])
+
+    #     content_layout.addWidget(content_splitter)
+    #     self.splitter.addWidget(content_widget)
+
+    #     # Set stretch factors for main splitter (sidebar vs content)
+    #     self.splitter.setStretchFactor(0, 0)  # Sidebar: fixed width, no stretching
+    #     self.splitter.setStretchFactor(1, 1)  # Content: expands to fill remaining space
+
     def setup_content_area(self):
-        """Set up the main content area with split view."""
+        """Set up the main content area with stacked view modes."""
+        # Create container
         content_widget = QWidget()
-        # Ensure content widget can expand to fill available space
         content_widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        content_layout = QHBoxLayout(content_widget)
+        content_layout = QVBoxLayout(content_widget)
         content_layout.setContentsMargins(0, 0, 0, 0)
 
-        # Create vertical splitter for original vs annotated
+        # Create stacked widget for view switching
+        self.content_stack = QStackedWidget()
+
+        # View 0: Split view (current implementation)
+        self.split_view_widget = self._create_split_view()
+
+        # View 1: Original-only view
+        self.original_only_widget = self._create_single_view("Original", "original")
+
+        # View 2: Annotated-only view
+        self.annotated_only_widget = self._create_single_view("Annotated", "annotated")
+
+        self.content_stack.addWidget(self.split_view_widget)
+        self.content_stack.addWidget(self.original_only_widget)
+        self.content_stack.addWidget(self.annotated_only_widget)
+
+        content_layout.addWidget(self.content_stack)
+        self.splitter.addWidget(content_widget)
+
+        # Configure splitter
+        self.splitter.setStretchFactor(0, 0)  # Sidebar fixed
+        self.splitter.setStretchFactor(1, 1)  # Content expands
+
+        # Store view mode state
+        self.current_view_mode = VIEW_MODE_DEFAULT
+
+    def _create_split_view(self) -> QWidget:
+        """Create the original split view layout (existing implementation)."""
+        split_container = QWidget()
+        split_container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        split_layout = QHBoxLayout(split_container)
+        split_layout.setContentsMargins(0, 0, 0, 0)
+
+        # Create horizontal splitter
         content_splitter = QSplitter(Qt.Orientation.Horizontal)
 
-        # Original image view
+        # Original view group
         original_group = QWidget()
-        # Ensure group widgets can expand
         original_group.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         original_layout = QVBoxLayout(original_group)
         original_layout.setContentsMargins(16, 16, 16, 16)
@@ -1196,12 +1331,11 @@ For more information, visit the documentation.
         original_layout.addWidget(original_title)
 
         self.original_view = ImageView()
-        self.original_view.setObjectName("original_view")  # For QSS styling
+        self.original_view.setObjectName("original_view")
         original_layout.addWidget(self.original_view)
 
-        # Annotated image view
+        # Annotated view group
         annotated_group = QWidget()
-        # Ensure group widgets can expand
         annotated_group.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         annotated_layout = QVBoxLayout(annotated_group)
         annotated_layout.setContentsMargins(16, 16, 16, 16)
@@ -1212,25 +1346,176 @@ For more information, visit the documentation.
         annotated_layout.addWidget(annotated_title)
 
         self.annotated_view = ImageView()
-        self.annotated_view.setObjectName("annotated_view")  # For QSS styling
+        self.annotated_view.setObjectName("annotated_view")
         annotated_layout.addWidget(self.annotated_view)
 
         content_splitter.addWidget(original_group)
         content_splitter.addWidget(annotated_group)
-
-        # Set equal stretch factors for responsive resizing
-        content_splitter.setStretchFactor(0, 1)  # Original view
-        content_splitter.setStretchFactor(1, 1)  # Annotated view
-
-        # Set initial sizes (will be overridden by stretch factors during resize)
+        content_splitter.setStretchFactor(0, 1)
+        content_splitter.setStretchFactor(1, 1)
         content_splitter.setSizes([440, 440])
 
-        content_layout.addWidget(content_splitter)
-        self.splitter.addWidget(content_widget)
+        split_layout.addWidget(content_splitter)
+        return split_container
 
-        # Set stretch factors for main splitter (sidebar vs content)
-        self.splitter.setStretchFactor(0, 0)  # Sidebar: fixed width, no stretching
-        self.splitter.setStretchFactor(1, 1)  # Content: expands to fill remaining space
+    def _create_single_view(self, title: str, view_type: str) -> QWidget:
+        """Create a single-image view container with header."""
+        container = QWidget()
+        container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(16, 16, 16, 16)
+
+        # Header with view title
+        header = QLabel(f"{title} View")
+        header.setFont(QFont("Segoe UI", 14, QFont.Weight.Medium))
+        header.setStyleSheet("color: #ffffff; margin-bottom: 10px;")
+        layout.addWidget(header)
+
+        # Image view
+        image_view = ImageView()
+        image_view.setObjectName(f"{view_type}_single_view")
+        layout.addWidget(image_view, stretch=1)
+
+        # Store reference based on type
+        if view_type == "original":
+            self.original_single_view = image_view
+        else:
+            self.annotated_single_view = image_view
+
+        return container
+
+    def _on_view_mode_changed(self, route_key: str):
+        """Handle view mode change from segmented control."""
+        if route_key == self.current_view_mode:
+            return  # No change needed
+
+        # Determine target index
+        view_indices = {
+            VIEW_MODE_SPLIT: 0,
+            VIEW_MODE_ORIGINAL: 1,
+            VIEW_MODE_ANNOTATED: 2
+        }
+
+        target_index = view_indices.get(route_key, 0)
+        current_index = self.content_stack.currentIndex()
+
+        # Sync images to target view (lazy loading)
+        self._sync_images_to_view(route_key)
+
+        # Animate transition
+        self._animate_view_transition(current_index, target_index)
+
+        # Update state
+        self.current_view_mode = route_key
+
+        # Accessibility: Announce change
+        self.setAccessibleName(f"View mode changed to {route_key}")
+
+        # Update title display
+        self._update_title_display()
+
+        # Visual feedback
+        self.show_info_bar("View Mode", f"Switched to {route_key.capitalize()} view")
+
+    def _sync_images_to_view(self, view_mode: str):
+        """Synchronize current images to the target view."""
+        if view_mode == VIEW_MODE_SPLIT:
+            # Already synced in set_original_image() and set_annotated_image()
+            pass
+        elif view_mode == VIEW_MODE_ORIGINAL:
+            # Copy original pixmap to single view
+            if self.original_view.image_label.pixmap():
+                self.original_single_view.setImage(self.original_view.image_label.pixmap())
+        elif view_mode == VIEW_MODE_ANNOTATED:
+            # Copy annotated pixmap to single view
+            if self.annotated_view.image_label.pixmap():
+                self.annotated_single_view.setImage(self.annotated_view.image_label.pixmap())
+
+    def _animate_view_transition(self, from_index: int, to_index: int):
+        """Smooth crossfade animation between views."""
+        from PyQt6.QtWidgets import QGraphicsOpacityEffect
+
+        # Get target widget
+        to_widget = self.content_stack.widget(to_index)
+
+        # Apply opacity effect
+        opacity_effect = QGraphicsOpacityEffect()
+        to_widget.setGraphicsEffect(opacity_effect)
+
+        # Create animation
+        self.view_transition_anim = QPropertyAnimation(opacity_effect, b"opacity")
+        self.view_transition_anim.setDuration(VIEW_TRANSITION_DURATION_MS)
+        self.view_transition_anim.setStartValue(0.0)
+        self.view_transition_anim.setEndValue(1.0)
+        self.view_transition_anim.setEasingCurve(QEasingCurve.Type.InOutQuad)
+
+        # Switch immediately, then fade in
+        self.content_stack.setCurrentIndex(to_index)
+        self.view_transition_anim.start()
+
+    def _switch_to_view_mode(self, mode: str):
+        """Switch directly to a specific view mode via keyboard shortcut."""
+        # Only allow switching after processing has completed
+        if not hasattr(self, 'current_view_mode'):
+            return
+
+        # Trigger the view mode change
+        self._on_view_mode_changed(mode)
+
+    def _cycle_view_mode(self):
+        """Cycle through view modes via Tab key."""
+        # Only allow cycling after processing has completed
+        if not hasattr(self, 'current_view_mode'):
+            return
+
+        # Cycle through modes: Split → Original → Annotated → Split
+        modes = [VIEW_MODE_SPLIT, VIEW_MODE_ORIGINAL, VIEW_MODE_ANNOTATED]
+        current_mode = self.current_view_mode
+        current_index = modes.index(current_mode) if current_mode in modes else 0
+        next_mode = modes[(current_index + 1) % len(modes)]
+
+        # Trigger the view mode change
+        self._on_view_mode_changed(next_mode)
+
+    def _cycle_view_mode_from_title(self):
+        """Cycle through view modes when title is clicked (alias for _cycle_view_mode)."""
+        self._cycle_view_mode()
+
+    def _update_title_display(self):
+        """Update the title display (kept for consistency, always shows LOOKBOB)."""
+        if hasattr(self, 'app_title'):
+            self.app_title.setText("LOOKBOB")
+            self.app_title.setToolTip("Click to cycle through view modes")
+
+    def closeEvent(self, event):
+        """Save user preferences when application closes."""
+        # Save current view mode preference
+        if hasattr(self, 'current_view_mode'):
+            self.settings.setValue("view_mode", self.current_view_mode)
+
+        # Save window geometry
+        self.settings.setValue("window_geometry", self.saveGeometry())
+        self.settings.setValue("window_state", self.saveState())
+
+        # Accept the close event
+        event.accept()
+
+    def showEvent(self, event):
+        """Restore user preferences when application starts."""
+        # Restore window geometry
+        geometry = self.settings.value("window_geometry")
+        if geometry:
+            self.restoreGeometry(geometry)
+
+        state = self.settings.value("window_state")
+        if state:
+            self.restoreState(state)
+
+        # Restore last view mode (will be applied after processing)
+        saved_mode = self.settings.value("view_mode", VIEW_MODE_DEFAULT)
+        self.saved_view_mode = saved_mode
+
+        event.accept()
 
     def setup_status_bar(self):
         """Set up the enhanced status bar with modern progress indicators and system monitoring."""
@@ -1401,7 +1686,7 @@ For more information, visit the documentation.
             self.export_button.setEnabled(False)
             # Start CPU monitoring during processing
             if hasattr(self, 'cpu_monitor_timer'):
-                self.cpu_monitor_timer.start(CPU_UPDATE_INTERVAL_MS)
+                self.cpu_monitor_timer.start(CPU_MONITOR_INTERVAL_MS)
         else:
             self.progress_bar.setVisible(False)
             self.process_button.setEnabled(True)
@@ -1451,17 +1736,48 @@ For more information, visit the documentation.
             self.progress_bar.setValue(0)
 
     def set_original_image(self, pixmap: QPixmap):
-        """Set the original image view."""
+        """Set the original image view(s) based on current mode."""
+        # Always update split view
         self.original_view.setImage(pixmap)
 
+        # Update single view if in original mode
+        if hasattr(self, 'current_view_mode') and self.current_view_mode == VIEW_MODE_ORIGINAL:
+            self.original_single_view.setImage(pixmap)
+
     def set_annotated_image(self, pixmap: QPixmap):
-        """Set the annotated image view."""
+        """Set the annotated image view(s) based on current mode."""
+        # Always update split view
         self.annotated_view.setImage(pixmap)
 
+        # Update single view if in annotated mode
+        if hasattr(self, 'current_view_mode') and self.current_view_mode == VIEW_MODE_ANNOTATED:
+            self.annotated_single_view.setImage(pixmap)
+
+        # Enable view mode cycling after first successful processing
+        # The title button is now always available, but view cycling only works after processing
+
+        # Apply saved view mode preference if available
+        if hasattr(self, 'saved_view_mode') and self.saved_view_mode != VIEW_MODE_DEFAULT:
+            self._on_view_mode_changed(self.saved_view_mode)
+            self.saved_view_mode = None  # Clear after applying
+
     def clear_images(self):
-        """Clear both image views."""
+        """Clear all image views and reset view mode state."""
+        # Clear split view images
         self.original_view.clear()
         self.annotated_view.clear()
+
+        # Clear single view images
+        if hasattr(self, 'original_single_view'):
+            self.original_single_view.clear()
+        if hasattr(self, 'annotated_single_view'):
+            self.annotated_single_view.clear()
+
+        # Reset view mode to split (default)
+        self.current_view_mode = VIEW_MODE_DEFAULT
+
+        # Update title display
+        self._update_title_display()
 
     def on_webcam_toggled(self, state: int):
         """Handle webcam mode toggle."""

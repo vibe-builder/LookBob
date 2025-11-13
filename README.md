@@ -1,90 +1,93 @@
-# LookBob - Windows Object Detection MVP
+# LookBob: A Windows-Based Object Detection System
 
-LookBob is a straightforward desktop application that helps you identify objects in photos and videos using artificial intelligence. It works entirely on your computer without requiring internet access or expensive graphics cards.
+LookBob represents a practical implementation of modern computer vision technology, specifically designed as a desktop application for object detection in visual media. This system employs artificial intelligence to analyze photographic and videographic content entirely within the local computing environment, requiring neither network connectivity nor specialized graphics hardware.
 
-For everyday users: Imagine having a helpful assistant who can look at your family photos or vacation videos and point out "Here's a person," "There's a car," or "I see a dog." LookBob does exactly this, drawing colored boxes around objects it finds and telling you what they are.
+For the general user: Consider LookBob as an intelligent visual assistant capable of examining your personal photographs or recorded experiences, systematically identifying and cataloging objects such as human figures, vehicles, animals, and household furnishings. The application provides immediate visual feedback through precisely positioned bounding boxes and descriptive annotations.
 
-## What It Does
+## Operational Principles
 
-LookBob uses a pre-trained artificial intelligence model called YOLOv8 to analyze your images and videos. When you load a photo or video, the app:
+LookBob leverages the YOLOv8 (You Only Look Once, version 8) neural network architecture for real-time object detection. Upon loading visual content, the system executes a carefully orchestrated sequence of computational operations:
 
-1. **Analyzes the content** using YOLOv8 nano, a lightweight version of the YOLOv8 object detection model
-2. **Draws green boxes** around objects it finds (like people, cars, animals, furniture, etc.)
-3. **Adds labels** showing what each object is and how confident the AI is in its identification
-4. **Lets you save** the annotated results as new files
+1. **Content Analysis**: Employs the YOLOv8 nano variant, an optimized lightweight implementation of the YOLOv8 framework designed for computational efficiency
+2. **Spatial Localization**: Generates precise rectangular boundaries around detected objects using coordinate-based bounding boxes
+3. **Semantic Classification**: Assigns categorical labels to identified objects with associated confidence metrics
+4. **Result Preservation**: Enables archival storage of annotated content in standard file formats
 
-The app is designed to be simple and respectful of your privacy - all processing happens on your computer and nothing is sent to external servers.
+The system is architected with privacy preservation as a fundamental principle - all computational processing occurs within the local environment, ensuring complete data sovereignty.
 
-## Features
+## System Capabilities
 
-- **Offline AI Detection**: Uses the YOLOv8 nano model from Ultralytics to detect objects locally on your computer
-- **Simple Interface**: Clean, dark-themed interface inspired by Windows 11 design principles
-- **Easy File Loading**: Drag and drop support for common image (JPG, PNG, BMP) and video (MP4, AVI, MOV, MKV, WMV) formats
-- **Real-Time Webcam Mode**: Toggle “Webcam Mode” to stream live video from your default camera with continuous detection and FPS feedback
-- **Visual Results**: Green bounding boxes with white text labels showing object names and confidence scores
-- **Export Options**: Save annotated images/videos plus JSON files containing detection details
-- **Lightweight Design**: Runs on CPU only - no expensive graphics card needed (OpenVINO is used automatically when available for extra speed)
+- **Localized Neural Processing**: Implements the YOLOv8 nano architecture from Ultralytics for autonomous object detection within the computational environment
+- **Refined User Interface**: Presents a meticulously designed dark-theme interface adhering to contemporary Windows 11 aesthetic principles
+- **Intuitive Media Ingestion**: Supports direct manipulation through drag-and-drop mechanisms for prevalent image formats (JPG, PNG, BMP) and video containers (MP4, AVI, MOV, MKV, WMV)
+- **Dynamic Webcam Integration**: Provides real-time video stream processing from default camera devices with continuous object detection and performance metrics
+- **Visual Annotation Framework**: Renders spatial boundaries with categorical labels and probabilistic confidence indicators
+- **Comprehensive Export Facilities**: Enables preservation of annotated media alongside structured JSON representations of detection metadata
+- **Computational Efficiency**: Operates exclusively on CPU architecture with automatic OpenVINO acceleration when available, eliminating dependency on discrete graphics processors
 
-## Installation
+## System Installation and Configuration
 
-Getting started is straightforward:
+The installation procedure follows a systematic approach to ensure proper deployment:
 
-1. **Download the code**: Clone this repository or download the ZIP file
-2. **Install Python dependencies**:
+1. **Source Acquisition**: Obtain the codebase through repository cloning or compressed archive retrieval
+2. **Dependency Resolution**: Execute package installation via pip utilizing the provided requirements specification:
    ```bash
    pip install -r requirements.txt
    ```
-   This installs PyQt6 (for the user interface), OpenCV (for image processing), and Ultralytics (for the YOLOv8 model).
-3. **Run the application**:
+   This procedure installs PyQt6 for graphical interface management, OpenCV for computer vision operations, and Ultralytics for YOLOv8 model integration.
+3. **Application Execution**: Initiate the system through the primary entry point:
    ```bash
    python src/main.py
    ```
 
-The first time you run it, LookBob will automatically download the YOLOv8 nano model (about 6MB) from Ultralytics' servers.
+Upon initial execution, the system will autonomously acquire the YOLOv8 nano model (approximately 6MB) from Ultralytics' official repositories.
 
-## How to Use
+## Operational Workflow
 
-1. **Start the app** by running the command above
-2. **Load media** by dragging a photo or video file into the drop zone, or click "Load File"
-3. **Process the content** by clicking the "Process" button - this runs the AI analysis
-4. **Review results** in the split view showing your original file alongside the annotated version
-5. **Export results** by clicking "Export" and choosing a save location
+The system follows a structured operational sequence designed for systematic media analysis:
 
-### Webcam Mode
+1. **System Initialization**: Execute the application through the designated command sequence
+2. **Media Ingestion**: Introduce visual content via drag-and-drop interaction or explicit file selection mechanisms
+3. **Neural Processing**: Initiate computational analysis through the designated processing interface element
+4. **Result Evaluation**: Examine comparative visualization presenting original content alongside algorithmically annotated derivatives
+5. **Result Archival**: Preserve analytical outcomes through export functionality with user-specified destination selection
 
-1. Toggle **Webcam Mode** in the sidebar to switch from file processing to live capture
-2. Click **Start Webcam** to begin streaming; detections and FPS are shown in real time
-3. Click **Stop Webcam** (or toggle the switch off) to end streaming
-4. Webcam processing runs locally and automatically adapts to OpenVINO when available
+### Webcam Operational Mode
 
-## System Requirements
+1. Activate **Webcam Mode** through sidebar interface controls to transition from static file processing to dynamic stream analysis
+2. Initiate **Webcam Processing** to commence real-time video acquisition with continuous object detection and performance quantification
+3. Terminate **Webcam Processing** through explicit stop commands or mode deactivation
+4. Webcam computational processes execute locally with automatic OpenVINO optimization when system conditions permit
 
-- **Operating System**: Windows 10 or Windows 11
-- **Python Version**: Python 3.8 or newer
-- **Hardware**: Any modern Windows computer (CPU-only, no graphics card required)
-- **Storage**: About 100MB for the application and dependencies, plus the YOLOv8 model (6MB)
+## System Prerequisites
 
-## How It Works (Technical Details)
+- **Operating Environment**: Microsoft Windows 10 or Windows 11 operating system with graphical desktop support
+- **Python Runtime**: Python 3.8 or subsequent versions
+- **Computational Resources**: Contemporary Windows-compatible computing platform with CPU architecture (discrete graphics processing units unnecessary)
+- **Storage Allocation**: Approximately 100MB for application components and dependencies, supplemented by 6MB for the YOLOv8 model weights
+- **Display Environment**: Graphical desktop environment required for GUI operations (Windows Remote Desktop or X11 forwarding supported)
 
-LookBob is built with four main components:
+## Architectural Analysis
 
-- **`detector.py`**: Wraps Ultralytics' YOLOv8 model, validates inputs, and automatically exports/loads an OpenVINO-optimized runtime for faster CPU inference when possible.
-- **`processor.py`**: Loads media with robust validation and streams video frames directly to disk to avoid high memory usage.
-- **`ui.py`**: Provides the PyQt6 interface with Fluent Design widgets, live CPU monitoring, and webcam controls.
-- **`main.py`**: Coordinates threading, processing workers, real-time webcam inference, FPS reporting, and export workflows.
+The system architecture is structured around four primary computational modules, each serving distinct functional responsibilities within the object detection pipeline:
 
-The app uses a background worker thread so that long-running video and webcam jobs do not block the user interface.
+- **`detector.py`**: Encapsulates the Ultralytics YOLOv8 framework with comprehensive input validation and automatic OpenVINO runtime optimization for enhanced CPU inference performance
+- **`processor.py`**: Manages media ingestion with rigorous validation protocols and implements direct-to-disk frame streaming to minimize memory consumption during video processing
+- **`ui.py`**: Implements the PyQt6 graphical interface utilizing Fluent Design components, providing real-time system monitoring and webcam control mechanisms
+- **`main.py`**: Orchestrates multi-threaded execution, background processing operations, real-time webcam inference, performance metrics reporting, and export workflow management
 
-## Sources and Credits
+The application employs a background worker thread architecture to ensure that computationally intensive video processing and webcam operations do not impede user interface responsiveness.
 
-- **YOLOv8 Model**: Ultralytics YOLOv8 (https://github.com/ultralytics/ultralytics) - a state-of-the-art object detection model
-- **Computer Vision**: OpenCV library (https://opencv.org/) - industry-standard computer vision tools
-- **User Interface**: PyQt6 (https://www.qt.io/) - Python bindings for the Qt application framework
-- **UI Design**: Inspired by Windows 11 Fluent Design System (https://docs.microsoft.com/en-us/windows/apps/design/)
+## Technical Foundations and Acknowledgments
 
-## Packaging for Windows
+- **Neural Architecture**: Ultralytics YOLOv8 framework (https://github.com/ultralytics/ultralytics) - contemporary state-of-the-art object detection implementation
+- **Computer Vision Infrastructure**: OpenCV library (https://opencv.org/) - established computer vision and image processing toolkit
+- **Graphical Interface Framework**: PyQt6 (https://www.qt.io/) - Python interface bindings for the Qt application framework
+- **Design Methodology**: Informed by Microsoft Windows 11 Fluent Design System principles (https://docs.microsoft.com/en-us/windows/apps/design/)
 
-You can bundle LookBob into a standalone `.exe` that runs offline:
+## Windows Executable Packaging
+
+The system can be compiled into a standalone executable artifact for autonomous deployment:
 
 ```bash
 pip install pyinstaller
@@ -94,7 +97,7 @@ pyinstaller --onefile --windowed \
   src/main.py
 ```
 
-If PyInstaller raises import warnings for Ultralytics, add a hook file named `hook-ultralytics.py` with:
+Should PyInstaller generate import warnings for Ultralytics dependencies, create a hook specification file named `hook-ultralytics.py` containing:
 
 ```python
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
@@ -103,22 +106,22 @@ datas = collect_data_files('ultralytics')
 hiddenimports = collect_submodules('ultralytics')
 ```
 
-Place the hook in a `hooks/` directory and run PyInstaller with `--additional-hooks-dir hooks`.
+Position the hook specification within a `hooks/` directory and execute PyInstaller with the `--additional-hooks-dir hooks` parameter.
 
-## Profiling & Performance Testing
+## Performance Analysis and Validation
 
-- **Quick FPS check**: In webcam mode the status bar prints live FPS averaged over several frames.
-- **CPU profiling**: Run `python -m cProfile -o profile.out src/main.py` and analyse with `python -m pstats profile.out`.
-- **Offline validation**: After the YOLO model downloads once, disconnect from the internet and rerun `python src/main.py` to ensure fully offline operation.
+- **Real-time Performance Metrics**: Webcam operational mode displays instantaneous frames-per-second measurements averaged across multiple processing cycles
+- **Computational Profiling**: Execute `python -m cProfile -o profile.out src/main.py` followed by analysis via `python -m pstats profile.out` for detailed execution characterization
+- **Autonomous Operation Verification**: Following initial model acquisition, disconnect network connectivity and re-execute `python src/main.py` to validate complete offline functionality
 
-## Limitations
+## System Constraints and Scope
 
-This is a proof-of-concept application with some intentional simplifications:
-- Works only on Windows (designed specifically for this platform)
-- Uses the lightweight YOLOv8 nano model (balances speed vs. accuracy)
-- Real-time webcam support is single-camera (index 0) and intended for short sessions
-- Limited to the 80 object classes that YOLOv8 was trained on
+This implementation represents a proof-of-concept prototype with deliberate architectural simplifications:
+- Operating system specificity limited to Windows platform (purposefully designed for this environment)
+- Employs the YOLOv8 nano configuration balancing computational efficiency against detection precision
+- Webcam functionality restricted to primary camera device (index 0) with optimization for brief operational periods
+- Detection scope confined to the 80 categorical classes comprising the YOLOv8 training dataset
 
-## Contributing
+## Academic and Developmental Contributions
 
-This is an educational project demonstrating practical computer vision and GUI development. Feel free to explore the code and modify it for your own learning purposes.
+This project serves as an educational framework demonstrating practical applications of computer vision and graphical user interface development. Researchers and students are encouraged to examine the codebase and adapt it for pedagogical purposes.

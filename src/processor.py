@@ -1,35 +1,37 @@
 """
-OpenCV Media Processing Pipeline for LookBob
+OpenCV-Based Media Processing Architecture for Computer Vision Applications
 
-This module provides comprehensive image and video processing capabilities using OpenCV (Open Source Computer Vision),
-a powerful open-source computer vision and machine learning library. OpenCV has been a cornerstone of computer vision
-applications since 2000 and provides efficient implementations of image processing algorithms.
+This module implements comprehensive media processing capabilities utilizing OpenCV (Open Source Computer Vision),
+a foundational open-source framework for computer vision and machine learning algorithms. Since its inception in 2000,
+OpenCV has served as the cornerstone for computer vision applications, providing highly optimized implementations of
+fundamental image processing operations.
 
-For non-technical users: Think of this module as a professional photo and video editing studio that can:
-- Load your photos and videos from disk
-- Add helpful labels and boxes around objects detected by the AI
-- Save the results in various formats for sharing or further use
+For the general user: Consider this module as a professional media production facility equipped with state-of-the-art
+post-production capabilities. The system can ingest your photographic and videographic content, apply sophisticated
+analytical annotations identifying detected objects, and generate polished results suitable for dissemination or
+further computational analysis.
 
-The MediaProcessor class handles the complete pipeline from loading media files, through annotation with detection
-results, to exporting the final processed content. It's designed to work seamlessly with the YOLODetector class
-to provide end-to-end object detection and visualization capabilities.
+The MediaProcessor class orchestrates the complete analytical workflow from initial media ingestion through
+intelligent annotation with detection intelligence to final content archival. The architecture is specifically
+engineered for seamless integration with the YOLODetector framework, establishing a cohesive end-to-end object
+detection and visualization pipeline.
 
-Key capabilities:
-- Load images (JPG, PNG, BMP, TIFF) and videos (MP4, AVI, MOV, MKV, WMV)
-- Apply object detection annotations with colored bounding boxes and text labels
-- Export annotated results as new image/video files
-- Save detection data in JSON format for programmatic analysis
-- Optimize video processing by selectively processing frames for better performance
+Core functional competencies:
+- Media ingestion supporting diverse formats: images (JPG, PNG, BMP, TIFF) and video containers (MP4, AVI, MOV, MKV, WMV)
+- Application of detection annotations utilizing color-coded spatial boundaries and descriptive textual overlays
+- Archival of annotated content in standard media formats
+- Structured JSON export of detection metadata for programmatic utilization
+- Temporal optimization through selective frame processing in video sequences
 
-Technical implementation:
-- Uses OpenCV 4.x for image/video I/O and drawing operations
-- Processes images as NumPy arrays for efficient memory handling
-- Implements frame skipping for video processing to balance speed vs. accuracy
-- Provides robust error handling for various media formats and edge cases
+Technical architecture:
+- OpenCV 4.x implementation for media I/O and graphical rendering operations
+- NumPy array processing paradigm for memory-efficient computational operations
+- Frame subsampling algorithms for video processing optimization balancing temporal resolution and computational efficiency
+- Comprehensive error management for diverse media formats and exceptional conditions
 
-Sources:
-- OpenCV: https://opencv.org/
-- OpenCV documentation: https://docs.opencv.org/
+Research foundations:
+- OpenCV framework: https://opencv.org/
+- OpenCV technical documentation: https://docs.opencv.org/
 """
 
 import cv2
@@ -43,38 +45,42 @@ from constants import SUPPORTED_IMAGE_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS
 
 class MediaProcessor:
     """
-    A comprehensive media processing engine that handles loading, annotating, and exporting visual content.
+    Comprehensive Media Processing Framework for Visual Content Analysis
 
-    This class serves as the central hub for all image and video operations in LookBob. It uses OpenCV's
-    optimized algorithms to efficiently process media files while providing a clean, easy-to-use interface
-    for the rest of the application. The processor is designed to work with both static images and video
-    streams, applying object detection annotations and exporting results in multiple formats.
+    This class functions as the central coordination hub for all image and video processing operations within the
+    LookBob ecosystem. Leveraging OpenCV's highly optimized algorithmic implementations, the processor efficiently
+    manages media files while providing an intuitive, accessible interface for application integration. The architecture
+    is designed to accommodate both static imagery and dynamic video streams, applying sophisticated object detection
+    annotations and facilitating multi-format result exportation.
 
-    For everyday users: This is like having a skilled graphic designer who can take your photos and videos,
-    carefully draw boxes around important objects, add clear labels, and prepare everything for presentation
-    or sharing with others.
+    For the general user: Consider this class as a master visual designer possessing exceptional technical proficiency.
+    The system can transform your photographic and videographic content by meticulously delineating object boundaries,
+    applying precise labeling, and preparing the final compositions for professional presentation or collaborative sharing.
 
-    The class maintains lists of supported file formats and provides methods for:
-    - Loading media from disk into memory-efficient formats
-    - Drawing detection results as visual overlays on images
-    - Exporting processed results to various file formats
-    - Extracting metadata from video files for processing optimization
+    The framework maintains comprehensive format compatibility specifications and implements specialized methods for:
+    - Media ingestion from persistent storage into computationally efficient memory representations
+    - Rendering detection results as sophisticated visual overlays upon image substrates
+    - Exporting processed analytical outcomes across diverse file format specifications
+    - Extracting temporal and spatial metadata from video sequences for processing optimization
     """
 
     def __init__(self):
         """
-        Initializes a new MediaProcessor instance with predefined supported file format lists.
+        Initialize MediaProcessor with Comprehensive Format Compatibility Specifications
 
-        When you create a MediaProcessor, it sets up the lists of file extensions it can handle for both
-        images and videos. This ensures that only compatible file types are accepted for processing,
-        preventing errors and providing clear user feedback about format support.
+        This constructor establishes a new MediaProcessor instance configured with predefined format compatibility
+        enumerations for both static imagery and dynamic video content. Upon instantiation, the system configures
+        comprehensive file extension specifications for supported media types, ensuring exclusive acceptance of
+        compatible formats during processing operations and providing clear diagnostic feedback regarding format
+        support limitations.
 
-        The supported formats are carefully chosen based on OpenCV's capabilities and common usage:
-        - Image formats: JPG (lossy compression), PNG (lossless), BMP (uncompressed), TIFF (professional)
-        - Video formats: MP4 (modern standard), AVI (legacy), MOV (Apple), MKV (advanced features), WMV (Windows)
+        Format selections are meticulously determined based on OpenCV framework capabilities and prevalent usage patterns:
+        - Static image formats: JPG (lossy compression), PNG (lossless preservation), BMP (uncompressed representation), TIFF (professional-grade specifications)
+        - Dynamic video formats: MP4 (contemporary standard), AVI (legacy container), MOV (Apple ecosystem), MKV (advanced feature set), WMV (Windows platform)
 
-        For non-technical users: This is like setting up a workshop with specific tools - the processor knows
-        exactly which types of files it can work with and will politely let you know if you try something else.
+        For the general user: This initialization process is analogous to establishing a specialized production studio
+        equipped with precise tooling specifications. The system maintains explicit knowledge of compatible media formats
+        and provides courteous guidance when encountering unsupported content types.
         """
         self.supported_image_exts = SUPPORTED_IMAGE_EXTENSIONS
         self.supported_video_exts = SUPPORTED_VIDEO_EXTENSIONS
@@ -250,31 +256,33 @@ class MediaProcessor:
 
     def annotate_frame(self, frame: np.ndarray, detections: List[Dict]) -> np.ndarray:
         """
-        Adds visual annotations to an image frame showing the detected objects with bounding boxes and labels.
+        Apply Sophisticated Visual Annotations to Image Frame Depicting Detected Object Entities
 
-        This method takes a clean image and overlays helpful visual information about the objects detected
-        by the YOLOv8 model. Each detected object gets a colored rectangle drawn around it (green border)
-        and a text label showing what the object is and how confident the AI is in its identification.
+        This method accepts a pristine visual frame and superimposes informative graphical elements indicating
+        objects identified through the YOLOv8 analytical framework. Each detected entity receives a colored
+        rectangular boundary (emerald perimeter) accompanied by textual annotation specifying categorical
+        designation and probabilistic confidence assessment.
 
-        For non-technical users: Imagine you're showing someone a photo and you want to point out specific
-        objects. Instead of just saying "Look at that car," you draw a bright green box around the car and
-        write "Car (87% confident)" right on the image. This makes it immediately clear what the AI found.
+        For the general user: Imagine presenting a photographic composition to an individual while desiring to
+        emphasize particular objects of interest. Rather than verbal description alone, you delineate the
+        automobile with a vivid emerald boundary and inscribe "Automobile (87% confidence)" directly upon
+        the image. This approach renders the artificial intelligence discoveries immediately comprehensible.
 
-        The annotation style is designed to be:
-        - Clearly visible against various backgrounds (bright green boxes, white text on colored background)
-        - Informative but not overwhelming (object name + confidence percentage)
-        - Professional looking for sharing or presentation purposes
+        The annotation methodology is architected to provide:
+        - Optimal visibility across diverse environmental contexts (luminous emerald boundaries, contrasting textual elements)
+        - Concise yet comprehensive information presentation (categorical designation with confidence quantification)
+        - Professional aesthetic suitable for dissemination or formal presentation requirements
 
         Args:
-            frame (np.ndarray): The original image as a NumPy array in RGB format (height, width, 3).
-                               This should be the unmodified image you want to annotate.
-            detections (List[Dict]): List of detection results from the YOLODetector.detect() method.
-                                   Each detection dictionary should contain 'label', 'box', and 'confidence' keys.
+            frame (np.ndarray): Pristine visual content represented as NumPy matrix in RGB color space (height, width, 3).
+                               This constitutes the unmodified source material requiring analytical annotation.
+            detections (List[Dict]): Structured detection outcomes from YOLODetector.detect() methodology.
+                                   Individual detection dictionaries must contain 'label', 'box', and 'confidence' structural elements.
 
         Returns:
-            np.ndarray: A new RGB image array with the same dimensions as the input, but with detection
-                       annotations drawn on top. The original frame is not modified - a copy is returned.
-                       Returns the original frame unchanged if no detections are provided or if there's an error.
+            np.ndarray: Novel RGB matrix configuration maintaining identical dimensional parameters as input,
+                       enhanced with superimposed detection annotations. Original frame remains unaltered - derivative copy returned.
+                       Preserves original frame configuration when detection data absent or processing anomalies encountered.
         """
         # Input validation
         if frame is None or frame.size == 0:
