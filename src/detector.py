@@ -1,32 +1,31 @@
 """
-YOLOv8 Neural Detection Engine for Computer Vision Applications
+YOLO Neural Detection Engine for Computer Vision Applications
 
-This module implements sophisticated object detection capabilities utilizing the YOLOv8 (You Only Look Once, version 8)
-convolutional neural network architecture. YOLOv8 represents the contemporary state-of-the-art in real-time object
-detection, capable of simultaneously identifying and localizing multiple objects within visual content with exceptional
-temporal efficiency.
+This module implements advanced object detection capabilities utilizing Ultralytics YOLO models (YOLO11, YOLOv8)
+with support for both CPU and GPU acceleration. YOLO11 represents the latest state-of-the-art in real-time object
+detection, offering improved accuracy, faster inference, and better small-object detection compared to YOLOv8.
 
 For the general user: Consider this module as a highly specialized visual analyst, trained through extensive machine
 learning to examine photographs or video sequences and provide precise cataloging of observable entities. The system
 can articulate findings such as "A human figure is present at coordinates (x, y) with 87% confidence" or "An automobile
 is detected in the lower quadrant with 92% certainty," achieving these analyses with remarkable computational velocity.
 
-Technical implementation employs the Ultralytics YOLOv8 nano configuration (yolov8n.pt), representing the most compact
-and computationally efficient variant of the YOLOv8 architecture. This optimization enables deployment on conventional
-computing platforms without requiring discrete graphics processing units. The model encompasses detection capabilities
-for 80 distinct categorical classes including anthropomorphic subjects, vehicular objects, animal species, and domestic
-artifacts.
+Technical implementation supports multiple YOLO variants:
+- YOLO11 nano (yolo11n.pt): Latest model with improved performance and accuracy
+- YOLOv8 nano (yolov8n.pt): Legacy model for backward compatibility
+- Automatic GPU acceleration when available with intelligent CPU fallback
+- OpenVINO optimization for enhanced CPU performance on Intel hardware
 
 Computational specifications:
-- Framework: Ultralytics YOLOv8 implementation (https://github.com/ultralytics/ultralytics)
-- Model configuration: yolov8n.pt (6.2 MB memory footprint, velocity-optimized parameters)
-- Processing architecture: CPU-exclusive execution (discrete GPU unnecessary)
+- Framework: Ultralytics YOLO implementation (https://github.com/ultralytics/ultralytics)
+- Model configuration: yolo11n.pt default (6.5 MB memory footprint, optimized for speed and accuracy)
+- Processing architecture: Adaptive GPU/CPU execution with automatic device selection
 - Input specifications: RGB pixel matrices as NumPy multidimensional arrays
 - Output specifications: Structured detection arrays containing categorical labels, spatial boundaries, and probabilistic confidence metrics
 
 Research foundations:
+- Ultralytics YOLO11 documentation: https://docs.ultralytics.com/models/yolo11/
 - Ultralytics YOLOv8 documentation: https://docs.ultralytics.com/models/yolov8/
-- YOLOv8 architectural research: https://arxiv.org/abs/2305.04206
 """
 
 import cv2
@@ -69,30 +68,36 @@ class YOLODetector:
     - Structured output formatting for GUI visualization and data export
     """
 
-    def __init__(self, model_path: str = "yolov8n.pt", conf_threshold: float = 0.25):
+    def __init__(self, model_path: str = "yolo11n.pt", conf_threshold: float = 0.25, device: str = None, gpu_enabled: bool = True):
         """
-        Initialize YOLOv8 Detection Engine with Specified Configuration Parameters
+        Initialize YOLO Detection Engine with GPU/CPU Support and Model Flexibility
 
-        This constructor establishes a new instance of the YOLOv8 object detection framework, managing the complete
-        model acquisition and initialization sequence. Upon instantiation, the system automatically provisions the
-        YOLOv8 nano neural network model into system memory when not already present locally. The model architecture
-        has been trained on extensive visual datasets comprising millions of annotated images, enabling recognition
-        of 80 distinct object categories. The detector implementation incorporates performance optimizations specifically
-        tailored for CPU-based computational inference.
+        This constructor establishes a new instance of the YOLO object detection framework with automatic
+        hardware acceleration detection and model initialization. The system supports YOLO11 (latest) and
+        YOLOv8 (legacy) models with automatic GPU acceleration when available, falling back gracefully to
+        CPU execution. The model architecture has been trained on extensive visual datasets comprising
+        millions of annotated images, enabling recognition of 80 distinct object categories.
 
-        For the general user: When you initialize this detection system, it's analogous to commissioning a specialized
-        analytical laboratory. The system automatically ensures all necessary equipment and reference materials are
-        available, preparing a comprehensive analytical toolkit calibrated for precision object identification.
+        For the general user: When you initialize this detection system, it's analogous to commissioning a
+        specialized analytical laboratory with automatic hardware optimization. The system automatically
+        detects available GPU hardware and selects the optimal processing method for maximum performance.
 
         Args:
-            model_path (str): Designated filesystem location for the YOLOv8 neural network weight parameters.
+            model_path (str): Designated filesystem location for the YOLO neural network weight parameters.
                              When the specified file is absent from local storage, the system will autonomously
-                             acquire the model from Ultralytics' official repositories. Default configuration
-                             specifies "yolov8n.pt" (nano variant, representing the most compact and rapid implementation).
+                             acquire the model from Ultralytics' official repositories. Default: "yolo11n.pt"
+                             (YOLO11 nano variant for optimal performance and accuracy).
             conf_threshold (float): Minimum probabilistic confidence threshold requisite for detection reporting.
-                                   Acceptable range spans from 0.0 (inclusive reporting of all detections, encompassing
-                                   uncertain identifications) to 1.0 (exclusive reporting of highly confident detections).
-                                   Default configuration establishes 0.25 as the operational threshold.
+                                   Acceptable range spans from 0.0 (inclusive reporting of all detections) to
+                                   1.0 (exclusive reporting of highly confident detections). Default: 0.25.
+            device (str): Hardware device specification for inference execution. Options:
+                         - None: Automatic device selection (GPU if available, otherwise CPU)
+                         - 'cpu': Force CPU execution regardless of GPU availability
+                         - 'cuda' or 'cuda:0': Use first CUDA-compatible GPU
+                         - 'cuda:1': Use second CUDA-compatible GPU, etc.
+                         Default: None (automatic selection).
+            gpu_enabled (bool): Enable GPU acceleration when available. When False, forces CPU execution
+                               even if GPU hardware is detected. Default: True.
         """
         # Input validation
         if not isinstance(model_path, str) or not model_path.strip():
@@ -103,10 +108,17 @@ class YOLODetector:
 
         self.conf_threshold = float(conf_threshold)
         self.model_path = model_path
+        self.device = device
+        self.gpu_enabled = gpu_enabled
+        self.gpu_available = False
+        self.selected_device = 'cpu'  # Default to CPU
+
+        # Detect GPU availability
+        self._detect_gpu()
 
         try:
-            print(f"Loading YOLOv8 model: {model_path}")
-            print("Note: If this is your first run, the model will be downloaded automatically (~6MB)")
+            print(f"Loading YOLO model: {model_path}")
+            print("Note: If this is your first run, the model will be downloaded automatically (~6-7MB)")
 
             self.model = YOLO(model_path)
 
@@ -114,7 +126,19 @@ class YOLODetector:
             if self.model is None:
                 raise RuntimeError("Model loaded but is None")
 
-            print(f"✓ YOLOv8 model loaded successfully: {model_path}")
+            # Move model to selected device
+            if self.gpu_available and self.gpu_enabled and self.device != 'cpu':
+                try:
+                    self.model.to(self.selected_device)
+                    print(f"✓ YOLO model loaded successfully on {self.selected_device.upper()}: {model_path}")
+                except Exception as gpu_error:
+                    print(f"Warning: Failed to move model to GPU ({gpu_error}), using CPU")
+                    self.selected_device = 'cpu'
+                    self.model.to('cpu')
+                    print(f"✓ YOLO model loaded successfully on CPU: {model_path}")
+            else:
+                self.model.to('cpu')
+                print(f"✓ YOLO model loaded successfully on CPU: {model_path}")
 
             # Test basic model functionality
             try:
@@ -166,6 +190,75 @@ class YOLODetector:
 
         # Attempt OpenVINO optimization for better CPU performance
         self._try_openvino_optimization()
+
+    def _detect_gpu(self):
+        """
+        Detect and configure GPU availability for hardware-accelerated inference.
+
+        This method automatically detects CUDA-compatible GPU hardware and configures the
+        optimal device for model execution. It implements intelligent device selection with
+        automatic CPU fallback when GPU resources are unavailable or disabled.
+
+        Device selection priority:
+        1. User-specified device parameter (if provided)
+        2. First available CUDA GPU (if gpu_enabled=True)
+        3. CPU fallback (always available)
+
+        Updates instance attributes:
+        - self.gpu_available: Boolean indicating GPU detection status
+        - self.selected_device: String identifier for selected execution device
+        """
+        try:
+            import torch
+            
+            # Check if CUDA is available
+            if torch.cuda.is_available():
+                self.gpu_available = True
+                gpu_count = torch.cuda.device_count()
+                gpu_name = torch.cuda.get_device_name(0) if gpu_count > 0 else "Unknown"
+                
+                # Determine device selection
+                if self.device is not None:
+                    # User specified device
+                    if self.device.lower() == 'cpu':
+                        self.selected_device = 'cpu'
+                        print(f"GPU available ({gpu_name}) but CPU forced by user configuration")
+                    else:
+                        # Validate user-specified GPU device
+                        try:
+                            if 'cuda' in self.device.lower():
+                                device_id = int(self.device.split(':')[1]) if ':' in self.device else 0
+                                if device_id < gpu_count:
+                                    self.selected_device = self.device
+                                    print(f"✓ GPU detected: {gpu_name} (Device: {self.device})")
+                                else:
+                                    print(f"Warning: GPU device {self.device} not found, using cuda:0")
+                                    self.selected_device = 'cuda:0'
+                            else:
+                                self.selected_device = 'cuda:0'
+                        except:
+                            self.selected_device = 'cuda:0'
+                            print(f"✓ GPU detected: {gpu_name} (Device: cuda:0)")
+                elif self.gpu_enabled:
+                    # Auto-select first GPU
+                    self.selected_device = 'cuda:0'
+                    print(f"✓ GPU detected and enabled: {gpu_name} (Device: cuda:0)")
+                else:
+                    self.selected_device = 'cpu'
+                    print(f"GPU available ({gpu_name}) but disabled by configuration")
+            else:
+                self.gpu_available = False
+                self.selected_device = 'cpu'
+                print("No CUDA-compatible GPU detected, using CPU")
+                
+        except ImportError:
+            self.gpu_available = False
+            self.selected_device = 'cpu'
+            print("PyTorch not available or CUDA not supported, using CPU")
+        except Exception as e:
+            self.gpu_available = False
+            self.selected_device = 'cpu'
+            print(f"GPU detection failed ({e}), using CPU")
 
     def _try_openvino_optimization(self):
         """
@@ -314,7 +407,7 @@ class YOLODetector:
             return []
 
         try:
-            # Run inference with optimizations
+            # Run inference with optimizations and device specification
             results = self.model(
                 frame,
                 conf=self.conf_threshold,
@@ -323,7 +416,8 @@ class YOLODetector:
                 half=half,        # Configurable half-precision inference
                 rect=rect,        # Configurable rectangular inference
                 batch=batch,      # Configurable batch processing
-                vid_stride=vid_stride  # Configurable video frame stride
+                vid_stride=vid_stride,  # Configurable video frame stride
+                device=self.selected_device  # Use configured device (GPU or CPU)
             )
 
             detections = []
@@ -382,9 +476,15 @@ class YOLODetector:
                 - 'classes' (List[str]): Comprehensive enumeration of detectable object categories,
                   exemplified by ['person', 'car', 'dog', 'cat', 'chair', ...] (standard YOLOv8 encompasses 80 categories)
         """
+        # Determine model name based on path
+        model_name = "YOLO11 Nano" if "yolo11" in self.model_path.lower() else "YOLOv8 Nano"
+        
         return {
-            'model_name': 'YOLOv8 Nano',
-            'model_path': str(self.model.model.yaml_file) if hasattr(self.model.model, 'yaml_file') else 'yolov8n.pt',
+            'model_name': model_name,
+            'model_path': str(self.model.model.yaml_file) if hasattr(self.model.model, 'yaml_file') else self.model_path,
             'conf_threshold': self.conf_threshold,
+            'device': self.selected_device,
+            'gpu_available': self.gpu_available,
+            'gpu_enabled': self.gpu_enabled,
             'classes': list(self.model.names.values()) if hasattr(self.model, 'names') else []
         }

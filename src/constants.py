@@ -10,9 +10,13 @@ the application ecosystem.
 # =============================================================================
 # NEURAL NETWORK MODEL CONFIGURATION PARAMETERS
 # =============================================================================
+DEFAULT_MODEL = "yolo11n.pt"   # Default model: YOLO11 nano for optimal CPU performance and accuracy
+LEGACY_MODEL_V8 = "yolov8n.pt" # Legacy YOLOv8 nano model for backward compatibility
 DEFAULT_CONFIDENCE = 0.25      # Default probabilistic confidence threshold for detection acceptance (0.0-1.0 range)
 DEFAULT_VID_STRIDE = 3         # Default temporal frame interval for video sequence processing optimization
 DEFAULT_IMGSZ = 640           # Default spatial resolution for neural network inference operations
+GPU_ENABLED = True            # Enable GPU acceleration when available (falls back to CPU automatically)
+GPU_DEVICE = None             # GPU device index (None = auto-select, 0 = first GPU, 1 = second GPU, etc.)
 
 # =============================================================================
 # GRAPHICAL USER INTERFACE CONFIGURATION SPECIFICATIONS
@@ -22,6 +26,9 @@ WINDOW_HEIGHT = 663           # Primary application window vertical dimension (o
 SIDEBAR_WIDTH = 240           # Control panel lateral dimension specification in pixel units
 MIN_WINDOW_WIDTH = 850        # Minimum allowable window horizontal dimension (optimized proportion relative to 1000px reference)
 MIN_WINDOW_HEIGHT = 595       # Minimum allowable window vertical dimension (optimized proportion relative to 700px reference)
+MAX_IMAGE_DISPLAY_WIDTH = 3840  # Maximum image width before applying scaling (4K resolution)
+MAX_IMAGE_DISPLAY_HEIGHT = 2160 # Maximum image height before applying scaling (4K resolution)
+IMAGE_SCALE_QUALITY = True    # Use high-quality smooth scaling for image display
 
 # =============================================================================
 # COMPUTATIONAL PROCESSING CONFIGURATION PARAMETERS
@@ -36,6 +43,8 @@ TEMP_FILE_SUFFIX = '.mp4'       # File extension designation for transient video
 DEFAULT_FPS = 30                          # Default temporal frame rate specification for video output sequences
 VIDEO_FOURCC = 'mp4v'                     # Four-character codec identifier for video compression standard
 MIN_VIDEO_EXPORT_BYTES = 1024             # Minimum acceptable file size threshold for processed video artifacts
+VIDEO_CHUNK_SIZE_MB = 500                 # Maximum video chunk size in MB for memory-efficient processing
+VIDEO_CHUNK_OVERLAP_FRAMES = 5            # Frame overlap between chunks to maintain detection continuity
 
 # =============================================================================
 # REAL-TIME WEBCAM ACQUISITION CONFIGURATION
@@ -43,6 +52,14 @@ MIN_VIDEO_EXPORT_BYTES = 1024             # Minimum acceptable file size thresho
 WEBCAM_TARGET_FPS = 15                    # Target temporal frame rate for real-time webcam processing operations
 WEBCAM_FPS_AVG_WINDOW = 30                # Temporal window dimension for frame rate averaging computations
 WEBCAM_FPS_REPORT_INTERVAL = 1.0          # Reporting frequency interval for performance metrics (seconds)
+WEBCAM_ADAPTIVE_RESOLUTION = True         # Enable adaptive resolution based on hardware performance
+WEBCAM_RESOLUTION_OPTIONS = [             # Available resolution options (width, height) in descending order
+    (1920, 1080),  # 1080p - High quality
+    (1280, 720),   # 720p - Balanced
+    (640, 480),    # 480p - Performance
+    (320, 240)     # 240p - Maximum performance
+]
+WEBCAM_MIN_FPS_THRESHOLD = 10             # Minimum acceptable FPS before reducing resolution
 
 # =============================================================================
 # GRAPHICAL USER INTERFACE AESTHETIC SPECIFICATIONS - COHERENT BLUE PALETTE

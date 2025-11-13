@@ -79,7 +79,8 @@ from constants import (
     DEFAULT_CONFIDENCE, DEFAULT_VID_STRIDE,
     ACCENT_BLUE, TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY,
     BUTTON_ANIMATION_DURATION_MS, FADE_ANIMATION_DURATION_MS, VIEW_TRANSITION_DURATION_MS,
-    VIEW_MODE_SPLIT, VIEW_MODE_ORIGINAL, VIEW_MODE_ANNOTATED, VIEW_MODE_DEFAULT
+    VIEW_MODE_SPLIT, VIEW_MODE_ORIGINAL, VIEW_MODE_ANNOTATED, VIEW_MODE_DEFAULT,
+    MAX_IMAGE_DISPLAY_WIDTH, MAX_IMAGE_DISPLAY_HEIGHT, IMAGE_SCALE_QUALITY
 )
 import numpy as np
 
@@ -298,17 +299,68 @@ class ImageView(QScrollArea):
         self.fade_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
 
     def setImage(self, pixmap: QPixmap):
-        """Set image with fade animation."""
+        """
+        Set image with intelligent scaling and fade animation.
+        
+        Implements dynamic scaling for ultra-high-resolution images to prevent
+        memory issues and ensure smooth display. Images exceeding maximum display
+        dimensions are scaled down proportionally while maintaining aspect ratio.
+        """
         if pixmap.isNull():
             self.image_label.clear()
             return
 
-        self.image_label.setPixmap(pixmap)
+        # Apply intelligent scaling for ultra-high-resolution images
+        scaled_pixmap = self._scale_pixmap_if_needed(pixmap)
+        self.image_label.setPixmap(scaled_pixmap)
 
         # Start fade animation
         self.fade_animation.stop()
         self.image_label.setWindowOpacity(0.0)
         self.fade_animation.start()
+
+    def _scale_pixmap_if_needed(self, pixmap: QPixmap) -> QPixmap:
+        """
+        Apply intelligent scaling to ultra-high-resolution images.
+        
+        This method implements proportional scaling for images that exceed maximum
+        display dimensions, preventing excessive memory consumption and ensuring
+        responsive UI performance. Scaling preserves aspect ratio and uses high-
+        quality transformation algorithms when enabled.
+        
+        Args:
+            pixmap: Original QPixmap to potentially scale
+            
+        Returns:
+            Scaled QPixmap if dimensions exceed limits, otherwise original pixmap
+        """
+        width = pixmap.width()
+        height = pixmap.height()
+        
+        # Check if scaling is required
+        if width <= MAX_IMAGE_DISPLAY_WIDTH and height <= MAX_IMAGE_DISPLAY_HEIGHT:
+            return pixmap
+        
+        # Calculate scaling factor while maintaining aspect ratio
+        width_scale = MAX_IMAGE_DISPLAY_WIDTH / width if width > MAX_IMAGE_DISPLAY_WIDTH else 1.0
+        height_scale = MAX_IMAGE_DISPLAY_HEIGHT / height if height > MAX_IMAGE_DISPLAY_HEIGHT else 1.0
+        scale_factor = min(width_scale, height_scale)
+        
+        # Calculate new dimensions
+        new_width = int(width * scale_factor)
+        new_height = int(height * scale_factor)
+        
+        # Apply scaling with quality mode
+        transform_mode = Qt.TransformationMode.SmoothTransformation if IMAGE_SCALE_QUALITY else Qt.TransformationMode.FastTransformation
+        
+        scaled_pixmap = pixmap.scaled(
+            new_width,
+            new_height,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            transform_mode
+        )
+        
+        return scaled_pixmap
 
     def clear(self):
         """Clear the image."""

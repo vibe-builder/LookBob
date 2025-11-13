@@ -54,7 +54,9 @@ from PyQt6.QtGui import QPixmap, QPainter, QBrush, QColor, QFont, QDragEnterEven
 from constants import (
     DEFAULT_CONFIDENCE, DEFAULT_VID_STRIDE, DEFAULT_IMGSZ, CPU_MONITOR_INTERVAL_MS,
     PROGRESS_UPDATE_INTERVAL, TEMP_FILE_SUFFIX, DEFAULT_FPS, VIDEO_FOURCC,
-    MIN_VIDEO_EXPORT_BYTES, WEBCAM_TARGET_FPS, WEBCAM_FPS_AVG_WINDOW, WEBCAM_FPS_REPORT_INTERVAL
+    MIN_VIDEO_EXPORT_BYTES, WEBCAM_TARGET_FPS, WEBCAM_FPS_AVG_WINDOW, WEBCAM_FPS_REPORT_INTERVAL,
+    WEBCAM_ADAPTIVE_RESOLUTION, WEBCAM_RESOLUTION_OPTIONS, WEBCAM_MIN_FPS_THRESHOLD,
+    VIDEO_CHUNK_SIZE_MB, VIDEO_CHUNK_OVERLAP_FRAMES, DEFAULT_MODEL, GPU_ENABLED, GPU_DEVICE
 )
 
 
@@ -201,7 +203,15 @@ class ProcessingWorker(QObject):
         self.finished.emit()
 
     def _process_video(self):
-        """Process a video file with streaming to minimize memory usage."""
+        """
+        Process a video file with intelligent chunking for large files.
+        
+        Implements adaptive processing strategy:
+        - Small videos (<500MB): Stream processing without chunking
+        - Large videos (>=500MB): Chunk-based processing to prevent memory issues
+        
+        Chunking maintains detection continuity through frame overlap between chunks.
+        """
         self.progress.emit("Analyzing video...")
 
         # Clean up any prior temporary artifact before starting a new run
@@ -213,6 +223,20 @@ class ProcessingWorker(QObject):
             self.error.emit("Failed to read video file")
             self.finished.emit()
             return
+        
+        # Determine if chunking is required based on file size
+        try:
+            file_size_mb = os.path.getsize(self.current_file_path) / (1024 * 1024)
+            use_chunking = file_size_mb >= VIDEO_CHUNK_SIZE_MB
+            
+            if use_chunking:
+                self.progress.emit(f"Large video detected ({file_size_mb:.1f}MB), using chunked processing")
+                self._process_video_chunked(video_info)
+                return
+            else:
+                self.progress.emit(f"Processing video ({file_size_mb:.1f}MB) with streaming")
+        except:
+            pass  # Fall through to standard streaming if size check fails
 
         # Apply adaptive stride if enabled
         effective_stride = self.vid_stride
@@ -308,6 +332,147 @@ class ProcessingWorker(QObject):
             self.error.emit(f"Video processing failed: {str(e)}")
             self.finished.emit()
 
+    def _process_video_chunked(self, video_info: dict):
+        """
+        Process large video files using chunk-based strategy to prevent memory exhaustion.
+        
+        This method divides large videos into manageable chunks, processing each chunk
+        independently while maintaining detection continuity through frame overlap.
+        Chunks are processed sequentially and written to a temporary output file.
+        
+        Args:
+            video_info: Dictionary containing video metadata (fps, width, height, frame_count)
+        """
+        self.progress.emit("Initializing chunked video processing...")
+        
+        # Calculate chunk parameters
+        total_frames = video_info.get('frame_count', 0)
+        fps = video_info.get('fps', DEFAULT_FPS)
+        width = video_info.get('width', 640)
+        height = video_info.get('height', 480)
+        
+        if total_frames == 0:
+            self.error.emit("Cannot determine video frame count")
+            self.finished.emit()
+            return
+        
+        # Estimate frames per chunk based on memory constraints
+        # Assume ~5MB per 100 frames at 1080p, adjust for actual resolution
+        resolution_factor = (width * height) / (1920 * 1080)
+        frames_per_chunk = int(3000 / max(resolution_factor, 0.5))  # ~150 frames at 1080p
+        
+        # Apply stride adjustment
+        effective_stride = self.vid_stride
+        if self.adaptive_stride_enabled:
+            effective_stride = self.calculate_adaptive_stride(video_info)
+        
+        self.progress.emit(f"Processing {total_frames} frames in chunks of {frames_per_chunk} (stride: {effective_stride})")
+        
+        # Update detector confidence threshold
+        self.detector.conf_threshold = self.confidence_threshold
+        
+        # Create temporary output file
+        temp_fd, temp_video_path = tempfile.mkstemp(suffix=TEMP_FILE_SUFFIX)
+        os.close(temp_fd)
+        
+        try:
+            # Initialize video writer
+            fourcc = cv2.VideoWriter_fourcc(*VIDEO_FOURCC)
+            writer = cv2.VideoWriter(temp_video_path, fourcc, fps, (width, height))
+            
+            all_detections = []
+            processed_frame_count = 0
+            
+            # Open video capture
+            cap = cv2.VideoCapture(self.current_file_path)
+            if not cap.isOpened():
+                self.error.emit("Failed to open video for chunked processing")
+                os.unlink(temp_video_path)
+                self.finished.emit()
+                return
+            
+            chunk_index = 0
+            frame_index = 0
+            
+            while frame_index < total_frames:
+                # Define chunk boundaries
+                chunk_start = frame_index
+                chunk_end = min(frame_index + frames_per_chunk, total_frames)
+                
+                self.progress.emit(f"Processing chunk {chunk_index + 1} (frames {chunk_start}-{chunk_end})")
+                
+                # Seek to chunk start
+                cap.set(cv2.CAP_PROP_POS_FRAMES, chunk_start)
+                
+                # Process chunk frames
+                for i in range(chunk_start, chunk_end, effective_stride):
+                    ret, frame = cap.read()
+                    if not ret:
+                        break
+                    
+                    # Convert BGR to RGB
+                    frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                    
+                    # Run detection
+                    detections = self.detector.detect(frame_rgb, imgsz=320)
+                    annotated_frame = self.processor.annotate_frame(frame_rgb, detections)
+                    
+                    # Convert back to BGR and write
+                    bgr_frame = cv2.cvtColor(annotated_frame, cv2.COLOR_RGB2BGR)
+                    writer.write(bgr_frame)
+                    
+                    all_detections.extend(detections)
+                    processed_frame_count += 1
+                    
+                    # Update progress
+                    if processed_frame_count % PROGRESS_UPDATE_INTERVAL == 0:
+                        progress_pct = (i / total_frames) * 100
+                        self.progress.emit(f"Processed {processed_frame_count} frames ({progress_pct:.1f}%)")
+                
+                # Move to next chunk (with overlap consideration)
+                frame_index = chunk_end - VIDEO_CHUNK_OVERLAP_FRAMES if chunk_end < total_frames else chunk_end
+                chunk_index += 1
+            
+            cap.release()
+            writer.release()
+            
+            # Load first frame for preview
+            preview_cap = cv2.VideoCapture(temp_video_path)
+            ret, first_frame = preview_cap.read()
+            preview_cap.release()
+            
+            if ret:
+                first_frame_rgb = cv2.cvtColor(first_frame, cv2.COLOR_BGR2RGB)
+                original_pixmap = numpy_to_pixmap(first_frame_rgb)
+                annotated_pixmap = numpy_to_pixmap(first_frame_rgb)
+            else:
+                # Fallback to blank pixmap
+                blank = np.zeros((height, width, 3), dtype=np.uint8)
+                original_pixmap = numpy_to_pixmap(blank)
+                annotated_pixmap = numpy_to_pixmap(blank)
+            
+            # Store results
+            self.temp_video_path = temp_video_path
+            self.all_detections = all_detections
+            self.input_video_path = self.current_file_path
+            
+            # Emit results
+            self.detections_ready.emit(all_detections)
+            self.image_ready.emit(original_pixmap, annotated_pixmap)
+            
+            self.progress.emit(f"Chunked video processing complete ({processed_frame_count} frames processed)")
+            self.finished.emit()
+            
+        except Exception as e:
+            # Clean up on error
+            if os.path.exists(temp_video_path):
+                try:
+                    os.unlink(temp_video_path)
+                except:
+                    pass
+            self.temp_video_path = None
+            self.error.emit(f"Chunked video processing failed: {str(e)}")
+            self.finished.emit()
 
     def export_results(self, export_path: str):
         """Export processing results with comprehensive error handling."""
@@ -497,8 +662,30 @@ class ProcessingWorker(QObject):
         """Signal the webcam loop to stop."""
         self._stop_webcam = True
 
+    def _set_webcam_resolution(self, cap, resolution: tuple):
+        """
+        Configure webcam resolution with validation.
+        
+        Attempts to set the specified resolution on the webcam capture device.
+        Some webcams may not support all requested resolutions and will fall back
+        to the closest supported resolution automatically.
+        
+        Args:
+            cap: OpenCV VideoCapture object
+            resolution: Tuple of (width, height) in pixels
+        """
+        width, height = resolution
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+
     def _process_webcam(self):
-        """Process frames from the default webcam in real time."""
+        """
+        Process frames from the default webcam with adaptive resolution.
+        
+        Implements intelligent resolution management that automatically adjusts webcam
+        resolution based on real-time performance metrics. When FPS drops below threshold,
+        the system reduces resolution to maintain responsive real-time detection.
+        """
         self.progress.emit("Initializing webcam...")
         self._stop_webcam = False
 
@@ -508,11 +695,18 @@ class ProcessingWorker(QObject):
             self.finished.emit()
             return
 
+        # Configure adaptive resolution if enabled
+        current_resolution_index = 0
+        if WEBCAM_ADAPTIVE_RESOLUTION and WEBCAM_RESOLUTION_OPTIONS:
+            self._set_webcam_resolution(cap, WEBCAM_RESOLUTION_OPTIONS[0])
+            self.progress.emit(f"Webcam resolution: {WEBCAM_RESOLUTION_OPTIONS[0][0]}x{WEBCAM_RESOLUTION_OPTIONS[0][1]}")
+
         try:
             self.progress.emit("Webcam stream started")
             fps_samples = deque(maxlen=WEBCAM_FPS_AVG_WINDOW)
             target_frame_time = 1.0 / WEBCAM_TARGET_FPS if WEBCAM_TARGET_FPS > 0 else 0.0
             last_report_time = time.perf_counter()
+            last_resolution_check = time.perf_counter()
 
             while not self._stop_webcam:
                 loop_start = time.perf_counter()
@@ -547,8 +741,30 @@ class ProcessingWorker(QObject):
                         fps_estimate = 1.0 / max(avg_duration, 1e-6)
                     else:
                         fps_estimate = 0.0
-                    self.progress.emit(f"Webcam FPS: {fps_estimate:.1f} | Objects: {len(detections)}")
+                    
+                    # Get current resolution for display
+                    current_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+                    current_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                    self.progress.emit(f"Webcam: {fps_estimate:.1f} FPS | {current_width}x{current_height} | Objects: {len(detections)}")
                     last_report_time = now
+                    
+                    # Adaptive resolution adjustment
+                    if WEBCAM_ADAPTIVE_RESOLUTION and now - last_resolution_check >= 3.0:
+                        if fps_estimate < WEBCAM_MIN_FPS_THRESHOLD and current_resolution_index < len(WEBCAM_RESOLUTION_OPTIONS) - 1:
+                            # Decrease resolution to improve performance
+                            current_resolution_index += 1
+                            new_res = WEBCAM_RESOLUTION_OPTIONS[current_resolution_index]
+                            self._set_webcam_resolution(cap, new_res)
+                            self.progress.emit(f"Reducing resolution to {new_res[0]}x{new_res[1]} for better performance")
+                            fps_samples.clear()  # Reset FPS samples after resolution change
+                        elif fps_estimate > WEBCAM_TARGET_FPS * 1.5 and current_resolution_index > 0:
+                            # Increase resolution if performance allows
+                            current_resolution_index -= 1
+                            new_res = WEBCAM_RESOLUTION_OPTIONS[current_resolution_index]
+                            self._set_webcam_resolution(cap, new_res)
+                            self.progress.emit(f"Increasing resolution to {new_res[0]}x{new_res[1]}")
+                            fps_samples.clear()  # Reset FPS samples after resolution change
+                        last_resolution_check = now
 
                 if target_frame_time > 0:
                     sleep_time = target_frame_time - frame_duration
@@ -675,9 +891,13 @@ class LookBobApp:
     def initialize(self) -> bool:
         """Initialize all components."""
         try:
-            # Initialize detector
-            print("Initializing YOLOv8 detector...")
-            self.detector = YOLODetector()
+            # Initialize detector with YOLO11 and GPU support
+            print("Initializing YOLO detector with GPU acceleration...")
+            self.detector = YOLODetector(
+                model_path=DEFAULT_MODEL,
+                device=GPU_DEVICE,
+                gpu_enabled=GPU_ENABLED
+            )
 
             # Initialize processor
             self.processor = MediaProcessor()
