@@ -1,0 +1,252 @@
+/* Apple/IINA-inspired minimalism with clean aesthetics
+   Inspired by macOS Sonoma and IINA design principles
+   Focus on content, generous spacing, and subtle elegance */
+
+/* Main Window: Clean dark background */
+QMainWindow {
+    background-color: #0f0f0f;
+    color: #ffffff;
+}
+
+/* Beautiful Apple-inspired sidebar with enhanced depth */
+QWidget#sidebar {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 1,
+        stop: 0 rgba(20, 20, 22, 0.98),
+        stop: 1 rgba(16, 16, 18, 0.98)
+    );
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+}
+
+/* Apple-inspired buttons - clean and subtle */
+PrimaryPushButton, PushButton {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 rgba(52, 52, 54, 0.7),
+        stop: 1 rgba(44, 44, 46, 0.6)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: #ffffff;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+PrimaryPushButton:hover, PushButton:hover {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 rgba(60, 60, 62, 0.85),
+        stop: 1 rgba(52, 52, 54, 0.75)
+    );
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+PrimaryPushButton:pressed, PushButton:pressed {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 rgba(36, 36, 38, 0.7),
+        stop: 1 rgba(32, 32, 34, 0.6)
+    );
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Primary button gets the accent color */
+PrimaryPushButton {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 rgba(0, 132, 255, 0.95),
+        stop: 1 rgba(0, 108, 224, 0.9)
+    );
+    border: 1px solid rgba(0, 122, 255, 0.4);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+PrimaryPushButton:hover {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 rgba(10, 142, 255, 1.0),
+        stop: 1 rgba(0, 118, 234, 0.95)
+    );
+    border-color: rgba(0, 142, 255, 0.5);
+}
+
+PrimaryPushButton:pressed {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 rgba(0, 98, 204, 0.9),
+        stop: 1 rgba(0, 88, 184, 0.85)
+    );
+}
+
+PrimaryPushButton:disabled, PushButton:disabled {
+    background: rgba(44, 44, 46, 0.3);
+    border-color: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* CheckBox: macOS-style toggle */
+CheckBox {
+    spacing: 8px;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+CheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid rgba(142, 142, 147, 255);
+    background-color: rgba(58, 58, 60, 255);
+}
+
+CheckBox::indicator:checked {
+    background-color: #007aff;
+    border: 1px solid #007aff;
+}
+
+CheckBox::indicator:checked:hover {
+    background-color: #0056cc;
+}
+
+/* Subtle Apple-style sliders */
+QSlider::groove:horizontal {
+    background: rgba(142, 142, 147, 0.15);
+    height: 2px;
+    border-radius: 1px;
+}
+
+QSlider::handle:horizontal {
+    background: #ffffff;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    margin: -5px 0;
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+QSlider::handle:horizontal:hover {
+    background: #007aff;
+    border-color: rgba(0, 122, 255, 0.3);
+    box-shadow: 0px 2px 4px rgba(0, 122, 255, 0.2);
+}
+
+/* Clean image views - minimal borders */
+QLabel#original_view, QLabel#annotated_view {
+    background: rgba(18, 18, 20, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    color: #ffffff;
+}
+
+/* Clean status bar - minimal and elegant */
+QStatusBar {
+    background-color: rgba(15, 15, 17, 0.9);
+    color: #cccccc;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Clean typography - Apple-like */
+QLabel {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* Clean progress bars */
+QProgressBar {
+    border: none;
+    border-radius: 3px;
+    text-align: center;
+    background-color: rgba(142, 142, 147, 0.3);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+QProgressBar::chunk {
+    background-color: #007aff;
+    border-radius: 3px;
+}
+
+/* Minimal scrollbars */
+QScrollArea QWidget {
+    background: transparent;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: rgba(142, 142, 147, 0.5);
+    border-radius: 4px;
+    min-height: 16px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: rgba(174, 174, 178, 0.7);
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    border: none;
+    background: none;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+/* Fluent Widgets compatibility overrides */
+qfluentwidgets-FluentIconBase {
+    color: #ffffff;
+}
+
+/* Tooltips: macOS-style subtle tooltips */
+QToolTip {
+    background-color: rgba(28, 28, 30, 240);
+    color: #ffffff;
+    border: 1px solid rgba(58, 58, 60, 255);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* Menu styling for context menus */
+QMenu {
+    background-color: rgba(28, 28, 30, 240);
+    border: 1px solid rgba(58, 58, 60, 255);
+    border-radius: 8px;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 8px 16px;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+QMenu::item:selected {
+    background-color: rgba(58, 58, 60, 255);
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: rgba(58, 58, 60, 255);
+    margin: 4px 0;
+}
+
+/* FramelessWindow specific styling */
+FramelessWindow {
+    border-radius: 12px;
+}
